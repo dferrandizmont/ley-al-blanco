@@ -35,11 +35,41 @@ void main() {
       );
     });
 
-    test('conserva los minutos totales por encima de una hora', () {
+    test('conserva minutos y segundos hasta 60 minutos inclusive', () {
+      expect(
+        formatElapsedTime(const Duration(minutes: 59, seconds: 59), l10n),
+        '59 min 59 s',
+      );
+      expect(
+        formatElapsedTime(const Duration(minutes: 60), l10n),
+        '60 min 0 s',
+      );
+    });
+
+    test('limita la presentación en cuanto supera 60 minutos', () {
+      expect(
+        formatElapsedTime(const Duration(minutes: 60, microseconds: 1), l10n),
+        'más de 60 min',
+      );
+      expect(
+        formatElapsedTime(const Duration(minutes: 60, seconds: 1), l10n),
+        'más de 60 min',
+      );
       expect(
         formatElapsedTime(const Duration(minutes: 90, seconds: 32), l10n),
-        '90 min 32 s',
+        'más de 60 min',
       );
+    });
+
+    test('muestra cero si la duración es negativa', () {
+      expect(
+        formatElapsedTime(const Duration(minutes: -1, seconds: -5), l10n),
+        '0 min 0 s',
+      );
+    });
+
+    test('limita también una duración de ocho días', () {
+      expect(formatElapsedTime(const Duration(days: 8), l10n), 'más de 60 min');
     });
 
     test('trunca las fracciones de segundo sin redondear', () {

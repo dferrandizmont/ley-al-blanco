@@ -1,111 +1,159 @@
 {% extends 'base/layout.html.j2' %}
 {% from 'base/screenshots.html.j2' import picture %}
+{% from 'base/downloads.html.j2' import download %}
 {% from 'icons.html.j2' import icon %}
-{% macro sec_head(number, title) -%}
-<div class="sh"><span class="no tab">{{ '%02d' | format(number) }}</span><h2>{{ title }}</h2></div>
-{%- endmacro %}
+{#- Section order is the contract's (about, download, screenshots, features, privacy, support). Texts live in content/es.json;
+    the three demo questions come from the generated assets/demo-questions.js (tool/web/demo_questions.py). A feature or a
+    privacy point is "Title. Body": the title is split off at the first ". " for the bold line, and the hidden ". " keeps the
+    full sentence readable in order. -#}
 {% block content %}
+{% set feature_icons = ['task_alt', 'timer', 'fact_check', 'book', 'ios_share'] %}
 {% set privacy_icons = ['smartphone', 'block', 'link'] %}
-<section id="about" class="wrap">
-<div class="hero">
-<div class="hm">
-<h1>{{ c.name }}</h1>
-<p class="intro">{{ c.intro }}</p>
-<ul class="facts">
+{% set exam = c.exam %}
+{% set sizes = '(min-width: 438px) 280px, 64vw' %}
+<section class="hero" id="about" aria-labelledby="t-about">
+<svg class="target" viewBox="0 0 1000 1000" aria-hidden="true">
+<circle cx="500" cy="500" r="120"/><circle cx="500" cy="500" r="200"/><circle cx="500" cy="500" r="280"/>
+<circle cx="500" cy="500" r="360"/><circle cx="500" cy="500" r="440"/><circle cx="500" cy="500" r="498"/>
+</svg>
+<div class="wrap">
+<div>
+<h1 id="t-about">{% for word in c.name.split(' ') %}<span class="w d{{ 5 + 9 * loop.index0 }}">{{ word }}</span>{% if not loop.last %} {% endif %}{% endfor %}</h1>
+<p class="intro h-in d40">{{ c.intro }}</p>
+<ul class="facts h-in d52">
 {% for fact in c.key_facts.split(' · ') %}<li>{{ icon('check', 's') }}{{ fact }}{% if not loop.last %}<span class="vh" aria-hidden="true"> · </span>{% endif %}</li>
 {% endfor %}</ul>
-<p class="notice">{{ icon('info', 's') }}<span>{{ c.disclaimer }}</span></p>
+<div class="cta h-in d62">
+<a class="btn pri" href="#download">{{ icon('download', 's') }}{{ c.cta }}</a>
+<a class="btn ghost demo-only" href="#demo">{{ c.demo_cta }}</a>
 </div>
-<div class="spec">
-<h2 class="lab" id="spec-label">{{ c.specs_label }}</h2>
-<table aria-labelledby="spec-label">
-<tbody>
-{% for row in c.specs %}<tr><th scope="row">{{ row.label }}</th><td>{% set value = row.get("value", "") %}{% set unit = row.get("unit", "") %}{% if value %}<b class="tab">{{ value }}</b>{% endif %}{% if value and unit %} {% endif %}{{ unit }}</td></tr>
-{% endfor %}</tbody>
-</table>
+<p class="notice h-in d72">{{ icon('info', 's') }}<span>{{ c.disclaimer }}</span></p>
 </div>
+<figure class="mark" id="mark" data-pass="{{ exam.pass }}" data-total="{{ exam.total }}">
+<svg viewBox="-34 -34 288 288" role="img" aria-label="{{ c.mark_title }}">
+<g id="ticks"></g>
+<circle class="trk" cx="110" cy="110" r="76"/>
+<circle class="arc" id="arc" cx="110" cy="110" r="76" transform="rotate(-90 110 110)" stroke-dasharray="477.52" stroke-dashoffset="{{ (477.52 * (1 - (exam.pass | int) / (exam.total | int))) | round(2) }}"/>
+<path class="shield" d="M110 64 146 78V106C146 131 131 148 110 157 89 148 74 131 74 106V78Z"/>
+<path class="chk" d="M93 108 105 120 128 96"/>
+</svg>
+<figcaption class="score"><b class="tab" id="score" aria-hidden="true">{{ exam.pass }}/{{ exam.total }}</b><span>{{ c.mark_caption }}</span></figcaption>
+</figure>
 </div>
 </section>
 
-<section id="download" class="wrap">
-<div class="sec">
-{{ sec_head(1, t.download) }}
-<div class="dl">
+<section class="specs" aria-labelledby="t-specs">
+<div class="wrap">
+<h2 class="vh" id="t-specs">{{ c.specs_label }}</h2>
+<dl>
+{% for row in c.specs %}<div class="rv d{{ 6 * loop.index0 }}" data-rv><dt>{{ row.label }}</dt><dd class="tab">{{ row.value }}</dd></div>
+{% endfor %}</dl>
+</div>
+</section>
+
+<section class="sec" id="download" aria-labelledby="t-dl">
+<div class="wrap">
+<h2 id="t-dl" class="rv" data-rv>{{ t.download }}</h2>
+<p class="lede rv d5" data-rv>{{ c.download_lead }}</p>
+<div class="dl rv" data-rv>
 <div class="plat">
 <h3>{{ t.android }}</h3>
-<div class="stack">
-{% for kind in ['apk', 'play', 'fdroid'] %}{% for item in site.downloads if item.kind == kind %}
-{% if item.state == 'soon' %}<span class="btn off" aria-disabled="true"><span class="bt">{{ t[item.kind] }} <span class="dot">·</span> {{ t[item.state] }}</span></span>
-{% elif item.kind == 'apk' %}<a class="btn pri" href="{{ item.url }}">{{ icon('download') }}<span class="bt">{{ t[item.kind] }}</span><span class="st">{{ t[item.state] }}</span></a>
-{% else %}{% if item.kind == 'play' %}<p class="hint">{{ c.testers_hint }}</p>
-<a class="lnk" href="{{ c.testers_group_url }}">{{ icon('group', 's') }}{{ c.testers_group }}</a>
-{% endif %}<a class="btn line" href="{{ item.url }}"><span class="bt">{{ t[item.kind] }} <span class="dot">·</span> {{ t[item.state] }}</span></a>
-{% endif %}
-{% endfor %}{% endfor %}
-</div>
+{% for kind in ['play', 'fdroid'] %}{% for item in site.downloads if item.kind == kind %}<div class="badge st-{{ item.state }}">{{ download(item, t, lang) }}</div>
+{% endfor %}{% endfor %}<p class="req">{{ c.req_android }}</p>
 </div>
 <div class="plat">
 <h3>{{ t.ios }}</h3>
-<div class="stack">
-{% for kind in ['testflight', 'app_store'] %}{% for item in site.downloads if item.kind == kind %}
-{% if item.state == 'soon' %}<span class="btn off" aria-disabled="true"><span class="bt">{{ t[item.kind] }} <span class="dot">·</span> {{ t[item.state] }}</span></span>
-{% else %}<a class="btn line" href="{{ item.url }}"><span class="bt">{{ t[item.kind] }} <span class="dot">·</span> {{ t[item.state] }}</span></a>
-{% endif %}
-{% endfor %}{% endfor %}
+{% for kind in ['testflight', 'app_store'] %}{% for item in site.downloads if item.kind == kind %}<div class="badge st-{{ item.state }}">{{ download(item, t, lang) }}</div>
+{% endfor %}{% endfor %}<p class="req">{{ c.req_ios }}</p>
 </div>
 </div>
-</div>
-</div>
+{% for item in site.downloads if item.kind == 'apk' %}{% if item.state == 'soon' %}<p class="apk-note"><span>{{ t.apk }} · {{ t.soon }}</span></p>
+{% else %}<p class="apk-note">{{ c.apk_prompt }} <a class="lnk" href="{{ item.url }}">{{ icon('download', 's') }}{{ c.apk_link }}<span class="apk-state"> · {{ t[item.state] }}</span></a></p>
+{% endif %}{% endfor %}</div>
 </section>
 
-<section id="screenshots" class="wrap">
-<div class="sec">
-{{ sec_head(2, t.screenshots) }}
-<div class="strip" tabindex="0" role="region" aria-label="{{ c.shots_label }}">
-<ol>
-{% for shot in shots %}<li><figure>{{ picture(shot, loop.first, '(min-width: 761px) 200px, 56vw') }}<figcaption><b class="tab">{{ '%02d' | format(loop.index) }}</b><span>{{ shot.alt }}</span></figcaption></figure></li>
-{% endfor %}</ol>
-</div>
-</div>
-</section>
-
-<section id="features" class="wrap">
-<div class="sec">
-{{ sec_head(3, t.features) }}
-<ol class="feat">
-{% for feature in c.features %}<li data-feature><span class="n tab">{{ '%02d' | format(loop.index) }}</span><p>{{ feature }}</p></li>
-{% endfor %}</ol>
-</div>
-</section>
-
-<section id="privacy" class="wrap">
-<div class="sec">
-{{ sec_head(4, t.privacy) }}
+<section class="sec alt" id="screenshots" aria-labelledby="t-shots">
+<div class="wrap">
+<div class="shots-hd">
 <div>
-<ul class="tri">
-{% for sentence in c.privacy_summary %}<li>{{ icon(privacy_icons[loop.index0 % (privacy_icons | length)]) }}<p>{{ sentence }}</p></li>
+<h2 id="t-shots" class="rv" data-rv>{{ t.screenshots }}</h2>
+<p class="lede rv d5" data-rv>{{ c.shots_lead }}</p>
+</div>
+<div class="arrows js-only">
+<span class="cnt tab" id="s-cnt" aria-hidden="true"></span>
+<button class="arw" type="button" id="s-prev" aria-label="{{ c.shots_prev_label }}" aria-controls="strip">{{ icon('left') }}</button>
+<button class="arw" type="button" id="s-next" aria-label="{{ c.shots_next_label }}" aria-controls="strip">{{ icon('right') }}</button>
+</div>
+</div>
+</div>
+<div class="strip" id="strip" tabindex="0" role="region" aria-label="{{ c.shots_label }}" data-count="{{ c.shots_count }}" data-range="{{ c.shots_count_range }}">
+{#- `site.screenshots` lists each light screenshot followed by its dark twin (NN-name, NN-name-oscuro). A slide holds both: CSS shows the
+    one for the theme in use and the hidden one is lazy, so it is not downloaded. The caption is the light one's. The last slide is the
+    first dark screenshot again, shown in light mode only, so it is clear the app has a dark theme (a plain <img>, not a <picture> of the list). -#}
+<ol>{% for shot in shots %}{% if not site.screenshots[loop.index0].endswith('-oscuro') %}{% set twin = shots[loop.index0 + 1] %}<li><figure><div class="shot"><span class="l">{{ picture(shot, loop.first, sizes) }}</span><span class="d">{{ picture(twin, false, sizes) }}</span></div><figcaption>{{ shot.alt }}</figcaption></figure></li>
+{% endif %}{% endfor %}<li class="only-light"><figure><div class="shot"><img src="{{ shots[1].src }}" srcset="{{ shots[1].webp }}" sizes="{{ sizes }}" width="{{ shots[1].width }}" height="{{ shots[1].height }}" alt="{{ c.shots_dark_example }}" loading="lazy"></div><figcaption>{{ c.shots_dark_example }}</figcaption></figure></li>
+</ol>
+</div>
+</section>
+
+<section class="sec" id="features" aria-labelledby="t-feat">
+<div class="wrap">
+<h2 id="t-feat" class="rv" data-rv>{{ t.features }}</h2>
+<p class="lede rv d5" data-rv>{{ c.features_lead }}</p>
+<div class="feat-grid">
+{%- set ui = c.demo.ui %}
+<div class="demo-wrap demo-only" id="demo" data-mail="{{ contact_email }}"{% for key, value in ui.items() %} data-{{ key | replace('_', '-') }}="{{ value }}"{% endfor %}>
+<h3 class="demo-t">{{ c.demo.title }}</h3>
+<div class="app" role="region" aria-label="{{ c.demo.label }}">
+<div class="vh" id="q-live" role="status" aria-live="polite" aria-atomic="true"></div>
+<div class="app-hd" id="q-hd">
+<button class="rbtn" type="button" id="q-close" aria-label="{{ ui.close }}"><span>{{ icon('close') }}</span></button>
+<div class="pbar" id="q-prog" role="img" aria-label="{{ ui.progress.replace('{current}', '1').replace('{total}', c.demo.questions | length | string) }}"><progress class="bar" id="q-bar" max="{{ c.demo.questions | length }}" value="0" aria-hidden="true"></progress><span class="ctr" id="q-ctr" aria-hidden="true">{{ ui.ratio.replace('{a}', '1').replace('{b}', c.demo.questions | length | string) }}</span></div>
+</div>
+<div class="app-body">
+<div class="app-sc" id="q-sc">
+<div class="qcard" id="q-card">
+<p class="ovl" id="q-ovl">{{ ui.mode }}</p>
+<p class="stem" id="q-stem" tabindex="-1"></p>
+<div class="opts" id="q-opts"></div>
+<div class="exp" id="q-exp"><div><div class="in" id="q-in"></div></div></div>
+</div>
+</div>
+<div class="fade t" id="q-fd-t" aria-hidden="true"></div><div class="fade b" id="q-fd-b" aria-hidden="true"></div>
+</div>
+<div class="app-ft" id="q-ft" hidden><button class="pill" type="button" id="q-next">{{ ui.next }}</button></div>
+</div>
+<p class="demo-cap">{{ c.demo.caption.replace('{edition}', c.demo.edition).replace('{date}', c.demo.retrieved) }}</p>
+</div>
+<ul class="feat">
+{% for feature in c.features %}{% set parts = feature.split('. ', 1) %}<li class="rv d{{ 5 * loop.index0 }}" data-rv data-feature><span class="fi">{{ icon(feature_icons[loop.index0]) }}</span><p><strong>{{ parts[0] }}</strong><span class="vh">. </span>{{ parts[1] }}</p></li>
 {% endfor %}</ul>
-<a class="more" href="{{ route(lang, true) }}">{{ t.privacy_full }}{{ icon('arrow_forward', 's') }}</a>
 </div>
 </div>
 </section>
 
-<section id="support" class="wrap">
-<div class="sec">
-{{ sec_head(5, t.support) }}
-<div class="sup">
+<section class="sec alt" id="privacy" aria-labelledby="t-priv">
+<div class="wrap">
+<h2 id="t-priv" class="rv" data-rv>{{ t.privacy }}</h2>
+<p class="priv-big rv d5" data-rv>{{ c.privacy_lead }}</p>
+<ul class="priv">
+{% for sentence in c.privacy_summary %}{% set parts = sentence.split('. ', 1) %}<li class="rv d{{ 8 * loop.index0 }}" data-rv><span class="fi">{{ icon(privacy_icons[loop.index0]) }}</span><p><strong>{{ parts[0] }}</strong><span class="vh">. </span>{{ parts[1] }}</p></li>
+{% endfor %}</ul>
+<a class="btn line priv-link" href="{{ route(lang, true) }}">{{ c.privacy_cta }}{{ icon('arrow_forward', 's') }}</a>
+</div>
+</section>
+
+<section class="sec" id="support" aria-labelledby="t-sup">
+<div class="wrap sup">
 <div>
-<h3 class="over">{{ t.faq }}</h3>
+<h2 id="t-sup" class="rv" data-rv>{{ t.support }}</h2>
+<p class="lede rv d5" data-rv>{{ c.support_lead }}</p>
+<a class="btn line mailbtn" href="mailto:{{ contact_email }}">{{ icon('mail', 's') }}{{ contact_email }}</a>
+</div>
 <div class="faq">
-{% for item in c.faq %}<details{% if loop.first %} open{% endif %}><summary>{{ item.question }}</summary><p>{{ item.answer }}</p></details>
+<h3>{{ t.faq }}</h3>
+{% for item in c.faq %}<details{% if loop.first %} open{% endif %}><summary>{{ item.question }}</summary>{% if item.answer is string %}<p>{{ item.answer }}</p>{% else %}{% for paragraph in item.answer %}<p>{{ paragraph }}</p>{% endfor %}{% endif %}</details>
 {% endfor %}</div>
-</div>
-<div class="contact">
-<h3 class="over">{{ c.mail_label }}</h3>
-<a class="btn line" href="mailto:{{ contact_email }}">{{ icon('mail') }}<span class="bt">{{ t.contact }}</span></a>
-<span class="mail">{{ contact_email }}</span>
-</div>
-</div>
 </div>
 </section>
 {% endblock %}

@@ -29,3 +29,6 @@ store/status.html
 
 # Restos de Playwright MCP
 .playwright-mcp/
+
+# QA evidence (screenshots, logs)
+qa/*/evidence/

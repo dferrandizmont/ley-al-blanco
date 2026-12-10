@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:apto_armas/core/widgets/mock_navigator.dart';
 import 'package:apto_armas/core/widgets/option_card.dart';
 import 'package:apto_armas/core/theme/app_theme.dart';
@@ -8,6 +11,9 @@ import 'package:apto_armas/features/content/domain/question.dart';
 import 'package:apto_armas/features/mock/application/mock_controller.dart';
 import 'package:apto_armas/features/mock/application/mock_providers.dart';
 import 'package:apto_armas/features/mock/mock_constants.dart';
+import 'package:apto_armas/features/progress_transfer/application/progress_transfer_providers.dart';
+import 'package:apto_armas/features/progress_transfer/data/progress_codec_runner.dart';
+import 'package:apto_armas/features/settings/application/settings_providers.dart';
 import 'package:apto_armas/features/quiz/application/practice_controller.dart';
 import 'package:apto_armas/features/quiz/application/quiz_providers.dart';
 import 'package:apto_armas/features/quiz/domain/attempt.dart';
@@ -219,8 +225,12 @@ void main() {
       expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
       expect(find.text('16'), findsOneWidget);
       expect(find.text('de 20'), findsOneWidget);
-      final elapsed = find.text('Tiempo empleado: 14 min 32 s');
+      final elapsed = find.text('Tiempo total: 14 min 32 s');
       expect(elapsed, findsOneWidget);
+      expect(
+        find.text('Desde el inicio hasta la entrega, incluidas las pausas.'),
+        findsOneWidget,
+      );
       expect(
         tester.widget<Text>(elapsed).style!.fontFeatures,
         contains(const FontFeature.tabularFigures()),
@@ -292,7 +302,7 @@ void main() {
     now = kTestNow.add(const Duration(minutes: 21, seconds: 7));
     await _submit(tester);
 
-    expect(find.text('Tiempo empleado: 21 min 7 s'), findsOneWidget);
+    expect(find.text('Tiempo total: 21 min 7 s'), findsOneWidget);
     expect(find.text('NO APTO'), findsOneWidget);
     expect(find.text('APTO'), findsNothing);
     expect(find.byIcon(Icons.cancel_rounded), findsOneWidget);
@@ -475,34 +485,224 @@ void main() {
     expect(find.text('de 20'), findsOneWidget);
   });
 
-  testScreen('resumed mock includes time away and keeps its delivery time', (
+  for (final timed in [false, true]) {
+    for (final (duration, label) in [
+      (const Duration(minutes: 60), '60 min 0 s'),
+      (const Duration(minutes: 60, seconds: 1), 'más de 60 min'),
+    ]) {
+      testScreen('result at $duration with timer $timed stays fixed', (
+        tester,
+      ) async {
+        var now = kTestNow;
+        await pumpFullApp(tester, clock: () => now);
+        final id = await _startMock(tester, timed: timed);
+        now = kTestNow.add(duration);
+        await _submit(tester);
+        expect(find.text('Tiempo total: $label'), findsOneWidget);
+        expect(
+          find.text('Desde el inicio hasta la entrega, incluidas las pausas.'),
+          findsOneWidget,
+        );
+
+        await openRoute(tester, '/');
+        containerOf(tester).invalidate(mockOutcomeProvider(id));
+        now = now.add(const Duration(days: 8));
+        await pushRoute(tester, '/simulacro/$id/resultado');
+        expect(find.text('Tiempo total: $label'), findsOneWidget);
+      });
+    }
+  }
+
+  testScreen('resumed mock after eight days keeps answers and delivery time', (
     tester,
   ) async {
     var now = kTestNow;
     await pumpFullApp(tester, clock: () => now);
     final id = await _startMock(tester);
-    await tapOption(tester, 0);
+    final question = _current(tester, id);
+    await tapOption(tester, question.answer);
     final container = containerOf(tester);
+    container.read(mockControllerProvider(id).notifier).toggleFlag();
     await container.read(mockControllerProvider(id).notifier).pendingSaves;
     await openRoute(tester, '/');
     container.invalidate(mockControllerProvider(id));
 
-    // Rebuild the running session from storage after a day away.
-    now = kTestNow.add(const Duration(days: 1, minutes: 21, seconds: 7));
-    await pushRoute(tester, '/simulacro/$id');
+    // Rebuild the running session from storage after eight days away.
+    now = kTestNow.add(const Duration(days: 8, minutes: 21, seconds: 7));
+    await pushRoute(tester, '/simulacro');
+    await tester.tap(find.text('Continuar simulacro'));
+    await tester.pumpAndSettle();
     expect(
       container.read(mockControllerProvider(id)).requireValue.startedAt,
       kTestNow,
     );
+    final resumed = container.read(mockControllerProvider(id)).requireValue;
+    expect(resumed.session.answers.first, question.answer);
+    expect(resumed.flagged, {question.id});
+    final savedAnswers = resumed.session.answers;
     await _submit(tester);
-    expect(find.text('Tiempo empleado: 1461 min 7 s'), findsOneWidget);
+    expect(find.text('Tiempo total: más de 60 min'), findsOneWidget);
+    final repository = container.read(mockRepositoryProvider);
+    final delivered = (await repository.byId(id))!;
+    expect(delivered.startedAt, kTestNow);
+    expect(delivered.finishedAt, now);
+    expect(delivered.answers, savedAnswers);
+    expect(delivered.flagged, [question.id]);
+    expect(delivered.correct, 1);
+    expect(delivered.passed, isFalse);
 
     await openRoute(tester, '/');
     container.invalidate(mockOutcomeProvider(id));
     now = now.add(const Duration(hours: 2));
-    await pushRoute(tester, '/simulacro/$id/resultado');
-    expect(find.text('Tiempo empleado: 1461 min 7 s'), findsOneWidget);
+    await pushRoute(tester, '/simulacro');
+    await tester.ensureVisible(find.text('1 de 20'));
+    await tester.tap(find.text('1 de 20'));
+    await tester.pumpAndSettle();
+    expect(locationOf(tester), '/simulacro/$id/resultado');
+    expect(find.text('Tiempo total: más de 60 min'), findsOneWidget);
+    expect(await repository.byId(id), delivered);
   });
+
+  testScreen(
+    'old imported mocks keep long results and can resume at 320 dp x2',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      await pumpFullApp(
+        tester,
+        overrides: [
+          appInfoProvider.overrideWith(
+            (ref) async => const AppInfo(version: 'test'),
+          ),
+          progressCodecRunnerProvider.overrideWithValue(
+            const InlineProgressCodecRunner(),
+          ),
+        ],
+      );
+      final container = containerOf(tester);
+      final questions = (await bankOf(tester)).take(20).toList();
+      final ids = [for (final q in questions) q.id];
+      final started = kTestNow.subtract(const Duration(days: 10));
+      final finished = kTestNow.subtract(const Duration(days: 2));
+      final pendingStarted = kTestNow.subtract(const Duration(days: 8));
+      // Legacy version 1, before flags, stored pass marks or daily progress.
+      final bytes = Uint8List.fromList(
+        utf8.encode(
+          jsonEncode({
+            'format': 'apto-armas-progress',
+            'version': 1,
+            'edition': 'GC-2020-11',
+            'app_version': '0.5.0',
+            'exported_at': kTestNow.toUtc().toIso8601String(),
+            'attempts': [],
+            'srs': [],
+            'settings': {},
+            'mocks': [
+              {
+                'id': 1,
+                'started_at': started.toUtc().toIso8601String(),
+                'finished_at': finished.toUtc().toIso8601String(),
+                'question_ids': ids,
+                'answers': [for (final q in questions) q.answer],
+                'correct_count': 20,
+                'passed': true,
+                'timed': false,
+              },
+              {
+                'id': 2,
+                'started_at': pendingStarted.toUtc().toIso8601String(),
+                'finished_at': null,
+                'question_ids': ids,
+                'answers': [
+                  questions.first.answer,
+                  ...List<int?>.filled(19, null),
+                ],
+                'correct_count': null,
+                'passed': null,
+                'timed': true,
+              },
+            ],
+          }),
+        ),
+      );
+      final transfer = container.read(progressTransferProvider);
+      final plan = await transfer.preview(bytes);
+      expect(plan.discardedTotal, 0);
+      await transfer.apply(plan);
+      await tester.pumpAndSettle();
+      final repository = container.read(mockRepositoryProvider);
+      final oldResult = (await repository.history(10)).single;
+      final pending = (await repository.latestUnfinished())!;
+
+      await pushRoute(tester, '/simulacro');
+      await tester.ensureVisible(find.text('20 de 20'));
+      await tester.tap(find.text('20 de 20'));
+      await tester.pumpAndSettle();
+      expect(locationOf(tester), '/simulacro/${oldResult.id}/resultado');
+      expect(find.text('APTO'), findsOneWidget);
+      const total = 'Tiempo total: más de 60 min';
+      const help = 'Desde el inicio hasta la entrega, incluidas las pausas.';
+      for (final text in [total, help]) {
+        final finder = find.text(text);
+        await tester.ensureVisible(finder);
+        await tester.pumpAndSettle();
+        expect(finder.hitTestable(), findsOneWidget);
+        expectWordsNotSplit(tester, finder, text);
+        expectWordsInside(tester, finder, text);
+      }
+      expect(
+        tester.widget<Text>(find.text(total)).style!.fontFeatures,
+        contains(const FontFeature.tabularFigures()),
+      );
+      expect(tester.takeException(), isNull);
+      expect(oldResult.startedAt, started);
+      expect(oldResult.finishedAt, finished);
+      expect(await repository.byId(oldResult.id), oldResult);
+
+      final exported = jsonDecode(
+        utf8.decode((await transfer.buildExport()).bytes),
+      ) as Map<String, dynamic>;
+      final exportedResult = (exported['mocks'] as List)
+          .cast<Map<String, dynamic>>()
+          .singleWhere((m) => m['id'] == oldResult.id);
+      expect(
+        DateTime.parse(exportedResult['started_at'] as String),
+        started.toUtc(),
+      );
+      expect(
+        DateTime.parse(exportedResult['finished_at'] as String),
+        finished.toUtc(),
+      );
+      expect(exportedResult['answers'], oldResult.answers);
+      expect(exportedResult['correct_count'], 20);
+      expect(exportedResult['passed'], isTrue);
+
+      await openRoute(tester, '/simulacro');
+      await tester.ensureVisible(find.text('Continuar simulacro'));
+      await tester.tap(find.text('Continuar simulacro'));
+      await tester.pumpAndSettle();
+      final resumed = container
+          .read(mockControllerProvider(pending.id))
+          .requireValue;
+      expect(resumed.startedAt, pendingStarted);
+      expect(resumed.session.answers, pending.answers);
+      expect(find.text('Tiempo orientativo agotado'), findsOneWidget);
+      // A further answer and hand-in remain possible after the long pause.
+      await tapOption(tester, (questions.first.answer + 1) % 3);
+      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Entregar'));
+      await _submit(tester);
+      expect(find.text(total), findsOneWidget);
+      expect(find.text(help), findsOneWidget);
+      final delivered = (await repository.byId(pending.id))!;
+      expect(delivered.startedAt, pendingStarted);
+      expect(delivered.finishedAt, kTestNow);
+      expect(delivered.answers.first, (questions.first.answer + 1) % 3);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testScreen('result without delivery time does not show elapsed time', (
     tester,
@@ -511,7 +711,11 @@ void main() {
     final id = await _startMock(tester);
     await openRoute(tester, '/simulacro/$id/resultado');
     expect(find.text('Este simulacro no se ha entregado.'), findsOneWidget);
-    expect(find.textContaining('Tiempo empleado:'), findsNothing);
+    expect(find.textContaining('Tiempo total:'), findsNothing);
+    expect(
+      find.text('Desde el inicio hasta la entrega, incluidas las pausas.'),
+      findsNothing,
+    );
   });
 
   testScreen('a mock that does not exist shows a retry state, not a crash', (

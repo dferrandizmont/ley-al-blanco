@@ -697,10 +697,22 @@ abstract class AppLocalizations {
   /// Tiempo transcurrido entre el inicio y la entrega del simulacro; solo se muestra si consta la hora de entrega.
   ///
   /// In es, this message translates to:
-  /// **'Tiempo empleado: {duration}'**
+  /// **'Tiempo total: {duration}'**
   String mockResultElapsedTime(String duration);
 
-  /// Duración en minutos totales y segundos restantes, sin límite de minutos ni conversión a horas.
+  /// Aclaración visible junto al tiempo total del simulacro.
+  ///
+  /// In es, this message translates to:
+  /// **'Desde el inicio hasta la entrega, incluidas las pausas.'**
+  String get mockResultElapsedTimeHelp;
+
+  /// Duración superior a 60 minutos: umbral solo de presentación, sin relación normativa.
+  ///
+  /// In es, this message translates to:
+  /// **'más de 60 min'**
+  String get elapsedOverSixtyMinutes;
+
+  /// Duración de hasta 60 minutos inclusive, en minutos totales y segundos completos restantes.
   ///
   /// In es, this message translates to:
   /// **'{minutes} min {seconds} s'**

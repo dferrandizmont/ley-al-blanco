@@ -5,7 +5,7 @@ publish_to: 'none'
 
 # version: build-name+build-number (Android versionName/versionCode, iOS
 # CFBundleShortVersionString/CFBundleVersion).
-version: 1.1.0+2102
+version: 1.1.1+2103
 
 environment:
   sdk: ^3.13.0

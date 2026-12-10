@@ -349,6 +349,12 @@ class _ScoreCard extends StatelessWidget {
               style: AptoTypography.tabular(typo.subtitle),
               textAlign: TextAlign.center,
             ),
+            const SizedBox(height: Sp.xs),
+            Text(
+              l10n.mockResultElapsedTimeHelp,
+              style: typo.body.copyWith(color: colors.textSecondary),
+              textAlign: TextAlign.center,
+            ),
           ],
         ],
       ),

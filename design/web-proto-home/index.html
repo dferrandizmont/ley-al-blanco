@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ley al Blanco</title>
+<meta name="description" content="App gratuita y de código abierto para preparar el examen teórico de las licencias de armas D y E y de la autorización especial para menores (AEM) en España. Sin cuenta, sin anuncios y sin conexión.">
+<meta name="theme-color" content="#2A5448">
+<link rel="icon" href="data:,">
+<link rel="preload" href="assets/fonts/PublicSans-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+try{var t=localStorage.getItem('lab-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}
+document.documentElement.classList.add('js');
+</script>
+<style>
+/* Public Sans (SIL OFL 1.1, assets/fonts/PublicSans-OFL.txt): the same variable file the app bundles. */
+@font-face{font-family:"Public Sans";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/PublicSans-Variable.woff2") format("woff2")}
+/* Layout: a brand-green band that is the app icon at page scale (mark + 16/20 ring),
+   then sand sections from the app's "Sereno" theme; the live demo is the app's own question card. */
+:root{
+  --bg:#EFE9DD; --surface:#F7F3EA; --raised:#FFFDF8; --divider:#F1ECE2;
+  --outline:#D3CAB8; --outline-strong:#7A7160; --option-border:#968D79;
+  --primary:#2F5D50; --on-primary:#FFFFFF; --pc:#E5EEEA; --on-pc:#1F3F36; --track:#ECE5D7;
+  --text:#1D2420; --text2:#4F5A54; --accent:#F27A1A; --on-accent:#1F1A14;
+  --correct:#2E9E5B; --correct-c:#EAF6EE; --correct-t:#1E6B3F;
+  --incorrect:#D64545; --incorrect-c:#FAE3E3; --incorrect-t:#A62F2F;
+  --notice-c:#FBEBC8; --on-notice:#5C3A00;
+  --band:#2A5448; --band-fg:#EFE9DD; --band-fg2:#C9D3CC; --band-track:#3E6E60; --band-line:rgba(239,233,221,.14);
+  --arc:#F27A1A; --shield:#EFE9DD; --check:#2F5D50;
+  --sh-card:0 2px 10px rgba(29,36,32,.07); --sh-small:0 1px 3px rgba(29,36,32,.10);
+  --sh-float:0 6px 16px rgba(242,122,26,.30); --raised-border:transparent;
+  --sh-page:0 24px 48px -24px rgba(29,36,32,.28);
+  /* AppMarkPalette.icon: the fixed palette of the app icon (app/lib/core/theme/app_mark_palette.dart) */
+  --mark-bg:#2F5D50; --mark-track:#3E6E60; --mark-arc:#F27A1A; --mark-shield:#EFE9DD; --mark-check:#2F5D50;
+  --font:"Public Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r:6px; --r-s:4px;
+  --ease:cubic-bezier(.16,1,.3,1);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141A17; --surface:#1B2320; --raised:#1F2824; --divider:#2A3530;
+  --outline:#3A4640; --outline-strong:#74847B; --option-border:#66756D;
+  --primary:#8CC5B2; --on-primary:#0E2A22; --pc:#23362F; --on-pc:#CFE5DC; --track:#2C3833;
+  --text:#E8EDE9; --text2:#A9B5AE; --accent:#FF8F3A; --on-accent:#1F1A14;
+  --correct:#4CC37E; --correct-c:#1E3A2A; --correct-t:#7FD6A0;
+  --incorrect:#EF6B6B; --incorrect-c:#3E2222; --incorrect-t:#F4A3A3;
+  --notice-c:#3A2E14; --on-notice:#F2D9A0;
+  --band:#1E302A; --band-fg:#E8EDE9; --band-fg2:#B3C2BA; --band-track:#33463F; --band-line:rgba(232,237,233,.10);
+  --arc:#FF8F3A; --shield:#EFE9DD; --check:#1E302A;
+  --sh-card:none; --sh-small:none; --sh-float:none; --raised-border:var(--divider); --sh-page:none;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#141A17; --surface:#1B2320; --raised:#1F2824; --divider:#2A3530;
+  --outline:#3A4640; --outline-strong:#74847B; --option-border:#66756D;
+  --primary:#8CC5B2; --on-primary:#0E2A22; --pc:#23362F; --on-pc:#CFE5DC; --track:#2C3833;
+  --text:#E8EDE9; --text2:#A9B5AE; --accent:#FF8F3A; --on-accent:#1F1A14;
+  --correct:#4CC37E; --correct-c:#1E3A2A; --correct-t:#7FD6A0;
+  --incorrect:#EF6B6B; --incorrect-c:#3E2222; --incorrect-t:#F4A3A3;
+  --notice-c:#3A2E14; --on-notice:#F2D9A0;
+  --band:#1E302A; --band-fg:#E8EDE9; --band-fg2:#B3C2BA; --band-track:#33463F; --band-line:rgba(232,237,233,.10);
+  --arc:#FF8F3A; --shield:#EFE9DD; --check:#1E302A;
+  --sh-card:none; --sh-small:none; --sh-float:none; --raised-border:var(--divider); --sh-page:none;
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 1rem/1.55 var(--font);font-feature-settings:"kern";overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+::selection{background:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:var(--r-s)}
+.tab{font-variant-numeric:tabular-nums}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1200px;margin-inline:auto;padding-left:max(20px, env(safe-area-inset-left,0px));padding-right:max(20px, env(safe-area-inset-right,0px))}
+.ico{width:24px;height:24px;flex:none;fill:currentColor}
+.ico.s{width:20px;height:20px}
+.skip{position:absolute;left:16px;top:-60px;z-index:50;background:var(--accent);color:var(--on-accent);padding:10px 14px;border-radius:var(--r);font-weight:700;text-decoration:none}
+.skip:focus{top:12px}
+
+/* ---------- header ---------- */
+.top{position:sticky;top:0;z-index:20;background:var(--band);color:var(--band-fg);border-bottom:1px solid var(--band-line)}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{min-height:44px;display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:1.1875rem;letter-spacing:-.01em;white-space:nowrap}
+.brand svg{width:34px;height:34px;border-radius:var(--r);flex:none}
+.nav{display:flex;gap:2px;margin-left:auto}
+.nav a{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border-radius:var(--r-s);text-decoration:none;font-weight:600;font-size:.9375rem;color:var(--band-fg2);transition:color .2s,background-color .2s}
+.nav a:hover{color:var(--band-fg);background:var(--band-line)}
+.nav a[aria-current]{color:var(--band-fg);text-decoration:underline;text-decoration-color:var(--arc);text-decoration-thickness:2px;text-underline-offset:.45em}
+.hd-cta{min-height:44px;padding:8px 16px;font-size:.9375rem;margin-left:8px}
+.tbtn{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:var(--r);border:1px solid var(--band-line);background:transparent;color:var(--band-fg);cursor:pointer;transition:background-color .2s}
+.tbtn:hover{background:var(--band-line)}
+.tbtn .sun{display:none}
+:root[data-theme="dark"] .tbtn .sun{display:block} :root[data-theme="dark"] .tbtn .moon{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tbtn .sun{display:block}:root:not([data-theme="light"]) .tbtn .moon{display:none}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;background:var(--band);color:var(--band-fg);overflow:hidden;isolation:isolate}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:48px;align-items:center;padding-block:72px 88px}
+.target{position:absolute;z-index:-1;right:-18vw;top:50%;width:min(1500px,130vw);aspect-ratio:1;translate:0 -50%;pointer-events:none}
+.target circle{fill:none;stroke:var(--band-line);stroke-width:1}
+h1{margin:0;font-weight:800;font-size:clamp(3.25rem, 2rem + 6vw, 6rem);line-height:.92;letter-spacing:-.035em;text-wrap:balance}
+h1 .w{display:inline-block}
+.intro{margin:28px 0 0;max-width:34em;font-size:clamp(1.0625rem, 1rem + .35vw, 1.25rem);line-height:1.5;color:var(--band-fg2);text-wrap:pretty}
+.facts{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 22px;font-weight:600;font-size:.9375rem}
+.facts li{display:flex;align-items:center;gap:6px}
+.facts .ico{color:var(--arc)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 22px;border-radius:var(--r);font:700 1.0625rem/1.2 var(--font);text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .25s var(--ease),background-color .2s,box-shadow .25s,border-color .2s}
+.btn.pri{background:var(--accent);color:var(--on-accent)}
+.btn.pri:hover{transform:translateY(-2px);box-shadow:0 10px 22px -10px color-mix(in srgb,var(--accent) 70%,transparent)}
+.btn.ghost{color:var(--band-fg);border-color:color-mix(in srgb,var(--band-fg) 38%,transparent)}
+.btn.ghost:hover{background:var(--band-line);border-color:var(--band-fg)}
+.notice{display:flex;gap:8px;align-items:flex-start;margin:28px 0 0;font-size:.8125rem;line-height:1.45;color:var(--band-fg2)}
+.notice .ico{color:var(--band-fg);width:18px;height:18px;margin-top:-1px}
+
+.mark{position:relative;justify-self:center;width:min(100%,460px)}
+.mark svg{width:100%;height:auto;overflow:visible}
+.mark .trk{fill:none;stroke:var(--band-track);stroke-width:13}
+.mark .arc{fill:none;stroke:var(--arc);stroke-width:13;stroke-linecap:round}
+.mark .tick{stroke:var(--band-track);stroke-width:4;stroke-linecap:round;transition:stroke .35s}
+.mark .tick.on{stroke:var(--arc)}
+.mark .shield{fill:var(--shield)}
+.mark .chk{fill:none;stroke:var(--check);stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+.score{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:20px;text-align:center}
+.score b{font-size:clamp(2.5rem,1.6rem + 2.6vw,3.5rem);font-weight:800;letter-spacing:-.03em;line-height:1}
+.score span{font-size:.9375rem;font-weight:600;color:var(--band-fg2);line-height:1.35;text-wrap:balance}
+
+/* ---------- specs ---------- */
+.specs{background:var(--surface);border-bottom:1px solid var(--outline)}
+.specs dl{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.specs dl>div{padding:28px 24px;border-left:1px solid var(--outline);display:flex;flex-direction:column-reverse;gap:6px}
+.specs dl>div:first-child{border-left:0;padding-left:0}
+.specs dt{font-size:.875rem;font-weight:600;color:var(--text2)}
+.specs dd{margin:0;font-size:2.5rem;line-height:1;font-weight:800;letter-spacing:-.025em;color:var(--text)}
+
+/* ---------- sections ---------- */
+.sec{padding-block:80px}
+.sec.alt{background:var(--surface);border-block:1px solid var(--outline)}
+section[id]{scroll-margin-top:28px}
+h2{margin:0;font-weight:800;font-size:clamp(2.25rem,1.6rem + 2.4vw,3.5rem);line-height:1;letter-spacing:-.03em;text-wrap:balance}
+.lede{margin:14px 0 0;max-width:38em;color:var(--text2);font-size:1.125rem;text-wrap:pretty}
+
+/* features + demo */
+.feat-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:72px;align-items:start;margin-top:48px}
+.feat{grid-column:1;grid-row:1;align-self:center;list-style:none;margin:0;padding:0;display:grid}
+.feat li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:18px;align-items:start;padding:22px 0;border-top:1px solid var(--outline)}
+.feat li:last-child{border-bottom:1px solid var(--outline)}
+.fi{width:48px;height:48px;display:grid;place-items:center;border-radius:var(--r);background:var(--pc);color:var(--on-pc)}
+.fi .ico{width:26px;height:26px}
+.feat p{margin:0;max-width:36em;font-size:1.0625rem;line-height:1.5;color:var(--text2)}
+.feat p strong{display:block;margin-bottom:2px;color:var(--text);font-size:1.1875rem;font-weight:700;letter-spacing:-.005em}
+.demo-wrap{grid-column:2;grid-row:1;scroll-margin-top:84px}
+.demo-t{margin:0 0 16px;font-size:1.5rem;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.demo-cap{margin:14px 2px 0;font-size:.875rem;color:var(--text2);line-height:1.45}
+
+/* ===== The app's own practice screen (AptoColors / AptoTypography / Sp / Rad) ===== */
+.app{position:relative;background:var(--bg);border:1px solid var(--outline);border-radius:var(--r);box-shadow:var(--sh-page);overflow:hidden;display:flex;flex-direction:column;height:clamp(560px,calc(100svh - 230px),680px)}
+/* Sp.headerInsets: left 16-2 (the visible circle starts at the page margin), top/bottom 8, right 16 */
+.app-hd[hidden]{display:none}
+.app-hd{display:flex;align-items:center;gap:12px;padding:8px 16px 8px 14px}
+.rbtn{width:48px;height:48px;display:grid;place-items:center;border:0;background:none;padding:0;cursor:pointer;color:var(--text);-webkit-tap-highlight-color:transparent;border-radius:50%}
+.rbtn span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--raised);box-shadow:var(--sh-small);border:1px solid var(--raised-border);transition:filter .15s}
+.rbtn:hover span{filter:brightness(.97)}
+.rbtn:focus-visible{outline-offset:0;border-radius:50%}
+/* ProgressHeader: the bar keeps at least 96 px; below that the counter goes on its own line, 4 px under it */
+.pbar{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-width:0}
+.pbar .bar{flex:1 1 96px;min-width:96px;height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.pbar .bar i{display:block;height:100%;width:0;border-radius:4px;background:var(--primary);transition:width .5s var(--ease)}
+.pbar .ctr{margin-left:auto;font:600 15px/1.2 var(--font);color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* ScrollEdgeFade: 16 px fades into the background; top once scrolled, bottom while there is more below */
+.app-body{position:relative;flex:1;min-height:0;display:flex}
+.app-sc{flex:1;min-width:0;display:flex;flex-direction:column;overflow-y:auto;padding:8px 16px 24px;scrollbar-width:thin;scrollbar-color:var(--outline-strong) transparent}
+.fade{position:absolute;left:0;right:0;height:16px;pointer-events:none;opacity:0;transition:opacity .2s}
+.fade.t{top:0;background:linear-gradient(to bottom,var(--bg),transparent)}
+.fade.b{bottom:0;background:linear-gradient(to top,var(--bg),transparent)}
+.fade.on{opacity:1}
+.qcard{flex:none;background:var(--raised);border-radius:24px;box-shadow:var(--sh-card);border:1px solid var(--raised-border);padding:20px 16px 16px;transition:opacity .18s, transform .18s}
+.qcard.out{opacity:0;transform:translateX(-14px)}
+.qcard.pre{opacity:0;transform:translateX(14px);transition:none}
+.ovl{margin:0;padding:0 4px;font:600 13px/1.3 var(--font);letter-spacing:.78px;text-transform:uppercase;color:var(--text2)}
+.stem{margin:12px 0 0;padding:0 4px;font:600 21px/1.38 var(--font);color:var(--text);outline:none}
+.opts{display:grid;gap:12px;margin-top:20px}
+/* the app's 2 dp border does not shrink the content (padding 16/12 from the outer edge): 14/10 + the 2 px border */
+.opt{display:flex;align-items:center;gap:12px;min-height:56px;width:100%;padding:10px 14px;text-align:left;cursor:pointer;background:var(--raised);border:2px solid var(--option-border);border-radius:16px;font:400 17px/1.3 var(--font);color:var(--text);position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:background-color .2s,border-color .2s}
+.opt::after{content:"";position:absolute;inset:0;background:var(--text);opacity:0;transition:opacity .15s;pointer-events:none}
+.opt:not([aria-disabled="true"]):hover::after{opacity:.04}
+.opt:not([aria-disabled="true"]):active::after{opacity:.1}
+.opt[aria-disabled="true"]{cursor:default}
+.opt:focus-visible{outline-offset:2px;border-radius:16px}
+/* the app's DecoratedBox does not subtract its border: 26 - 2x2 padding = 22 dp for a 20.25 dp line, so the letter stays 15/700 */
+.lead{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid var(--outline-strong);display:grid;place-items:center;font:700 15px/1 var(--font);color:var(--text2)}
+.lead b{font-weight:inherit}
+.lead svg{width:18px;height:18px;fill:var(--on-primary);display:none}
+.opt.ok{background:var(--correct-c);border-color:var(--correct);font-weight:600}
+.opt.ok .lead{background:var(--correct);border-color:var(--correct)}
+.opt.ko{background:var(--incorrect-c);border-color:var(--incorrect)}
+.opt.ko .lead{background:var(--incorrect);border-color:var(--incorrect)}
+.opt.ok .lead b,.opt.ko .lead b{display:none}
+.opt.ok .lead .i-ok,.opt.ko .lead .i-ko{display:block}
+.opt.ok .lead,.opt.ko .lead{animation:pop .38s var(--ease)}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.exp{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.exp.open{grid-template-rows:1fr}
+.exp > div{min-height:0;overflow:hidden}
+.exp .in{padding-top:16px;opacity:0;transform:translateY(8px);transition:opacity .35s .08s,transform .45s .08s var(--ease)}
+.exp.open .in{opacity:1;transform:none}
+.hr{height:1px;background:var(--divider);margin-bottom:16px}
+.eb{padding:0 4px}
+.verd{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:700 15px/1.35 var(--font);outline:none}
+.verd svg{width:24px;height:24px}
+.verd.ok{color:var(--correct-t)} .verd.ok svg{fill:var(--correct)}
+.verd.ko{color:var(--incorrect-t)} .verd.ko svg{fill:var(--incorrect)}
+.cap{margin:0 0 4px;font:400 13px/1.35 var(--font);color:var(--text2)}
+.ans{margin:0 0 16px;font:600 16px/1.5 var(--font)}
+.body{margin:0;font:400 16px/1.5 var(--font)}
+.chip{display:flex;width:fit-content;max-width:100%;align-items:center;gap:8px;margin-top:16px;padding:8px 12px;border-radius:14px;background:var(--pc);color:var(--on-pc);font:600 13px/1.35 var(--font)}
+.chip svg{width:18px;height:18px;fill:currentColor}
+.rep{display:flex;width:fit-content;align-items:center;gap:8px;margin-top:4px;min-height:48px;padding:8px;border-radius:999px;color:var(--text2);font:600 13px/1.35 var(--font);text-decoration:none}
+.rep:hover{background:color-mix(in srgb,var(--text2) 8%,transparent)}
+.rep svg{width:20px;height:20px;fill:currentColor}
+.app-ft{padding:12px 16px 24px;animation:ftin .4s var(--ease)}
+@keyframes ftin{from{opacity:0;transform:translateY(14px)}}
+.pill{width:100%;min-height:56px;padding:12px 24px;border:0;border-radius:999px;background:var(--accent);color:var(--on-accent);font:700 17px/1.25 var(--font);cursor:pointer;box-shadow:var(--sh-float);position:relative;overflow:hidden}
+.pill::after{content:"";position:absolute;inset:0;background:var(--on-accent);opacity:0;transition:opacity .15s}
+.pill:hover::after{opacity:.06} .pill:active::after{opacity:.12}
+.pill:focus-visible{border-radius:999px}
+.sum{flex:none;background:var(--raised);border-radius:24px;box-shadow:var(--sh-card);border:1px solid var(--raised-border);padding:20px;text-align:center;margin-block:auto}
+.sum h3{scroll-margin-top:132px;margin:0;font:700 26px/1.22 var(--font);outline:none}
+.sum .pill{box-shadow:none}
+.sum p{margin:0 0 32px;font:400 16px/1.5 var(--font);color:var(--text2)}
+.sum p.big{margin:20px 0 4px;font:700 48px/1 var(--font);letter-spacing:-.96px;font-variant-numeric:tabular-nums;color:var(--text)}
+
+/* screenshots */
+.shots-hd{display:flex;align-items:end;justify-content:space-between;gap:24px}
+.arrows{display:flex;align-items:center;gap:8px}
+.cnt{margin-right:8px;font-size:.9375rem;font-weight:600;color:var(--text2);white-space:nowrap}
+.arw{width:48px;height:48px;display:grid;place-items:center;border-radius:var(--r);border:1px solid var(--option-border);background:var(--raised);color:var(--text);cursor:pointer;transition:background-color .2s,opacity .2s}
+.arw:hover:not(:disabled){background:var(--pc)}
+.arw:disabled{opacity:.5;cursor:default;border-color:var(--outline)}
+/* the strip bleeds to both edges of the viewport; --pad is the page gutter, --cw the viewport width without the scrollbar (set in JS) */
+.strip{--pad:max(20px,calc((var(--cw,100vw) - 1160px)/2));margin:40px calc(var(--pad)*-1) 0;padding:4px var(--pad) 28px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--pad);scrollbar-width:none;scroll-margin-top:240px}
+.strip::-webkit-scrollbar{display:none}
+.strip:focus-visible{outline:2px solid var(--accent);outline-offset:-5px;border-radius:0}
+.strip ol{list-style:none;margin:0;padding:0;display:flex;gap:20px}
+.strip li{flex:none;width:min(280px,64vw);scroll-snap-align:start}
+.strip figure{margin:0}
+.strip .ph{border-radius:var(--r);overflow:hidden;border:1px solid var(--outline);background:var(--surface);aspect-ratio:9/20;box-shadow:var(--sh-page)}
+.strip img{width:100%;height:100%;object-fit:cover}
+.strip figcaption{margin-top:14px;font-size:.9375rem;line-height:1.4;color:var(--text2);max-width:22em;text-wrap:balance}
+.strip .d{display:none}
+:root[data-theme="dark"] .strip .d{display:block} :root[data-theme="dark"] .strip .l{display:none} :root[data-theme="dark"] .strip .only-light{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .strip .d{display:block}:root:not([data-theme="light"]) .strip .l{display:none}:root:not([data-theme="light"]) .strip .only-light{display:none}}
+
+/* downloads */
+.dl{margin-top:40px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--outline);border-radius:var(--r);background:var(--raised);overflow:hidden}
+.plat{padding:32px;display:flex;flex-direction:column;align-items:flex-start;gap:20px}
+.plat + .plat{border-left:1px solid var(--outline)}
+.plat h3{margin:0;font-size:1.375rem;font-weight:800;letter-spacing:-.01em}
+.badge{display:inline-block;border-radius:var(--r);line-height:0;transition:transform .25s var(--ease)}
+.badge:hover{transform:translateY(-2px)}
+.badge img{height:52px;width:auto}
+.badge img.gp{height:68px;margin-block:-8px}
+.req{margin:0;font-size:.9375rem;color:var(--text2)}
+.apk-note{margin:20px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;color:var(--text2)}
+.lnk{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--primary);min-height:44px}
+
+/* privacy */
+.priv-big{margin:28px 0 0;max-width:20em;font-weight:800;font-size:clamp(1.875rem,1.2rem + 2.4vw,3rem);line-height:1.06;letter-spacing:-.028em;text-wrap:balance}
+.priv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin:48px 0 0;list-style:none;padding:0}
+.priv li{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding-top:24px;border-top:2px solid var(--primary)}
+.priv p{margin:0;font-size:1.0625rem;line-height:1.55;max-width:30em;color:var(--text2)}
+.priv p strong{display:block;margin-bottom:4px;color:var(--text);font-size:1.1875rem;font-weight:700}
+.btn.line{color:var(--primary);border-color:var(--option-border);background:var(--raised)}
+.btn.line:hover{background:var(--pc)}
+.priv-link{margin-top:36px}
+
+/* support */
+.sup{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:72px;align-items:start}
+.mailbtn{margin-top:24px;max-width:100%;padding:12px 18px;font-size:1rem;overflow-wrap:anywhere;text-align:left}
+.faq h3{margin:0 0 16px;font-size:1.375rem;font-weight:800;letter-spacing:-.01em}
+.faq details{border-top:1px solid var(--outline)}
+.faq details:last-child{border-bottom:1px solid var(--outline)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 2px;font-weight:700;font-size:1.0625rem;border-radius:var(--r-s)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";width:12px;height:12px;flex:none;border-right:2px solid var(--primary);border-bottom:2px solid var(--primary);transform:translateY(-3px) rotate(45deg);transition:transform .3s var(--ease)}
+.faq details[open] summary::after{transform:translateY(3px) rotate(-135deg)}
+.faq summary:hover{color:var(--primary)}
+.faq p{margin:0;padding:0 2px 22px;color:var(--text2);max-width:46em}
+
+/* closing call to action + footer */
+.foot{background:var(--band);color:var(--band-fg)}
+.foot .wrap{padding-block:72px 40px;display:grid;gap:48px}
+.closing{display:flex;flex-wrap:wrap;gap:28px 48px;align-items:center;justify-content:space-between;padding-bottom:48px;border-bottom:1px solid var(--band-line)}
+.closing h2{color:var(--band-fg)}
+.closing p{margin:14px 0 0;color:var(--band-fg2);font-size:1.125rem}
+.badge-row{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.foot-grid{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:32px 40px;align-items:start}
+.made{margin:0;display:flex;align-items:center;gap:12px;font-weight:600}
+.made svg{width:40px;height:40px;border-radius:var(--r);flex:none}
+.made a{display:inline-flex;align-items:center;min-height:44px}
+.fcol h3{margin:0 0 6px;font-size:.9375rem;font-weight:700;color:var(--band-fg2)}
+.fcol ul{list-style:none;margin:0;padding:0}
+.fcol a{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.9375rem;min-height:44px;text-decoration-color:color-mix(in srgb,var(--band-fg) 40%,transparent)}
+.fcol a:hover{text-decoration-color:currentColor}
+.fcol .sub{margin:-8px 0 8px;font-size:.875rem;color:var(--band-fg2)}
+.disc{padding-top:24px;border-top:1px solid var(--band-line)}
+.disc p{margin:0;font-size:.875rem;color:var(--band-fg2);max-width:60em}
+
+/* ---------- motion ---------- */
+.js .rv-pre{opacity:0;transform:translateY(28px);filter:blur(6px)}
+.rv{transition:opacity .9s var(--ease),transform 1.1s var(--ease),filter .9s var(--ease);transition-delay:var(--d,0s)}
+.js .hero .w{opacity:0;transform:translateY(.4em);filter:blur(8px);animation:rise 1s var(--ease) forwards;animation-delay:var(--d,0s)}
+.js .hero .h-in{opacity:0;transform:translateY(16px);animation:rise .9s var(--ease) forwards;animation-delay:var(--d,0s)}
+.js .target{opacity:0;scale:.94;animation:tgt 2.4s var(--ease) .1s forwards}
+@keyframes rise{to{opacity:1;transform:none;filter:none}}
+@keyframes tgt{to{opacity:1;scale:1}}
+.js .mark .shield{transform-origin:110px 110px;transform:scale(.6);opacity:0;transition:transform .8s var(--ease),opacity .4s}
+.js .mark.go .shield{transform:none;opacity:1}
+.js .mark .chk{stroke-dasharray:50;stroke-dashoffset:50;transition:stroke-dashoffset .6s var(--ease) .35s}
+.js .mark.go .chk{stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .js .rv-pre{opacity:1;transform:none;filter:none}
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:1020px){
+  .hero .wrap{grid-template-columns:1fr;gap:28px;padding-block:32px 48px}
+  .mark{order:-1;justify-self:stretch;width:100%;display:grid;grid-template-columns:116px minmax(0,1fr);gap:22px;align-items:center}
+  .mark svg{width:116px}
+  .score{align-items:flex-start;margin:0;text-align:left}
+  .score span{max-width:20em}
+  .feat-grid{grid-template-columns:1fr;gap:48px}
+  .demo-wrap{grid-column:auto;grid-row:auto;max-width:440px}
+  .feat{grid-column:auto;grid-row:auto;align-self:start}
+  .sup{grid-template-columns:1fr;gap:40px}
+  .foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .foot-grid .made{grid-column:1/-1}
+}
+@media (max-width:760px){
+  .nav{display:none}
+  .hd-cta{margin-left:auto}
+  .sec{padding-block:64px}
+  .dl{grid-template-columns:1fr}
+  .plat{padding:24px}
+  .plat + .plat{border-left:0;border-top:1px solid var(--outline)}
+  .priv{grid-template-columns:1fr;gap:28px}
+  .shots-hd{align-items:flex-end}
+  .app{height:auto;min-height:560px;overflow:clip}
+  .app-body{flex:1;display:flex}
+  .app-sc{overflow:visible;flex:1;display:flex}
+  .fade{display:none}
+  .app-ft{position:sticky;bottom:0;background:linear-gradient(to top,var(--bg) 70%,transparent)}
+  .cta .btn{flex:1 1 auto}
+  .foot .wrap{padding-block:56px 32px;gap:40px}
+  .closing{padding-bottom:40px}
+}
+@media (max-width:640px){
+  .specs dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .specs dl>div{padding:22px 16px}
+  .specs dl>div:nth-child(odd){border-left:0;padding-left:0}
+  .specs dl>div:nth-child(n+3){border-top:1px solid var(--outline)}
+  .specs dd{font-size:2.25rem}
+  .cnt{display:none}
+}
+@media (max-width:419px){
+  .hd-cta{width:44px;padding:0}
+  .hd-cta .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .brand{font-size:1.0625rem}
+  .feat li{grid-template-columns:44px minmax(0,1fr);gap:14px}
+  .fi{width:44px;height:44px}
+  .foot-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-check" viewBox="0 0 24 24"><path d="M9.55 15.15 18.03 6.68Q18.32 6.38 18.73 6.38Q19.12 6.38 19.43 6.67Q19.73 6.97 19.73 7.39Q19.73 7.8 19.43 8.1L10.25 17.3Q9.95 17.6 9.55 17.6Q9.15 17.6 8.85 17.3L4.55 13Q4.25 12.7 4.26 12.29Q4.28 11.88 4.58 11.57Q4.88 11.27 5.29 11.27Q5.7 11.27 6 11.57Z"/></symbol><symbol id="i-info" viewBox="0 0 24 24"><path d="M13 16V12Q13 11.57 12.71 11.29Q12.43 11 12 11Q11.58 11 11.29 11.29Q11 11.57 11 12V16Q11 16.43 11.29 16.71Q11.58 17 12 17Q12.43 17 12.71 16.71Q13 16.43 13 16ZM13 8Q13 7.57 12.71 7.29Q12.43 7 12 7Q11.58 7 11.29 7.29Q11 7.57 11 8Q11 8.42 11.29 8.71Q11.58 9 12 9Q12.43 9 12.71 8.71Q13 8.42 13 8ZM12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22ZM12 20Q15.35 20 17.68 17.68Q20 15.35 20 12Q20 8.65 17.68 6.32Q15.35 4 12 4Q8.65 4 6.33 6.32Q4 8.65 4 12Q4 15.35 6.33 17.68Q8.65 20 12 20ZM12 20Q8.65 20 6.33 17.68Q4 15.35 4 12Q4 8.65 6.33 6.32Q8.65 4 12 4Q15.35 4 17.68 6.32Q20 8.65 20 12Q20 15.35 17.68 17.68Q15.35 20 12 20Z"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M11.3 15.3 7.7 11.7Q7.4 11.4 7.41 11Q7.43 10.6 7.7 10.3Q8 10 8.41 9.99Q8.83 9.97 9.12 10.27L11 12.15V5Q11 4.57 11.29 4.29Q11.58 4 12 4Q12.43 4 12.71 4.29Q13 4.57 13 5V12.15L14.88 10.27Q15.18 9.97 15.59 9.99Q16 10 16.3 10.3Q16.57 10.6 16.59 11Q16.6 11.4 16.3 11.7L12.7 15.3Q12.55 15.45 12.38 15.51Q12.2 15.57 12 15.57Q11.8 15.57 11.62 15.51Q11.45 15.45 11.3 15.3ZM6 20Q5.18 20 4.59 19.41Q4 18.82 4 18V16Q4 15.57 4.29 15.29Q4.58 15 5 15Q5.43 15 5.71 15.29Q6 15.57 6 16V18Q6 18 6 18Q6 18 6 18H18Q18 18 18 18Q18 18 18 18V16Q18 15.57 18.29 15.29Q18.57 15 19 15Q19.43 15 19.71 15.29Q20 15.57 20 16V18Q20 18.82 19.41 19.41Q18.82 20 18 20Z"/></symbol><symbol id="i-group" viewBox="0 0 24 24"><path d="M1 17.2Q1 16.35 1.44 15.64Q1.88 14.92 2.6 14.55Q4.15 13.77 5.75 13.39Q7.35 13 9 13Q10.65 13 12.25 13.39Q13.85 13.77 15.4 14.55Q16.12 14.92 16.56 15.64Q17 16.35 17 17.2V18Q17 18.82 16.41 19.41Q15.83 20 15 20H3Q2.18 20 1.59 19.41Q1 18.82 1 18ZM21 20H18.45Q18.73 19.55 18.86 19.04Q19 18.52 19 18V17Q19 15.9 18.39 14.89Q17.78 13.88 16.65 13.15Q17.93 13.3 19.05 13.66Q20.18 14.02 21.15 14.55Q22.05 15.05 22.52 15.66Q23 16.27 23 17V18Q23 18.82 22.41 19.41Q21.83 20 21 20ZM9 12Q7.35 12 6.18 10.82Q5 9.65 5 8Q5 6.35 6.18 5.17Q7.35 4 9 4Q10.65 4 11.82 5.17Q13 6.35 13 8Q13 9.65 11.82 10.82Q10.65 12 9 12ZM15 12Q14.73 12 14.3 11.94Q13.88 11.88 13.6 11.8Q14.28 11 14.64 10.02Q15 9.05 15 8Q15 6.95 14.64 5.97Q14.28 5 13.6 4.2Q13.95 4.07 14.3 4.04Q14.65 4 15 4Q16.65 4 17.83 5.17Q19 6.35 19 8Q19 9.65 17.83 10.82Q16.65 12 15 12ZM3 18H15V17.2Q15 16.93 14.86 16.7Q14.73 16.48 14.5 16.35Q13.15 15.67 11.78 15.34Q10.4 15 9 15Q7.6 15 6.23 15.34Q4.85 15.67 3.5 16.35Q3.28 16.48 3.14 16.7Q3 16.93 3 17.2ZM9 10Q9.83 10 10.41 9.41Q11 8.82 11 8Q11 7.18 10.41 6.59Q9.83 6 9 6Q8.18 6 7.59 6.59Q7 7.18 7 8Q7 8.82 7.59 9.41Q8.18 10 9 10ZM15 18H3V17.2Q3 16.93 3.14 16.7Q3.28 16.48 3.5 16.35Q4.85 15.67 6.23 15.34Q7.6 15 9 15Q10.4 15 11.78 15.34Q13.15 15.67 14.5 16.35Q14.73 16.48 14.86 16.7Q15 16.93 15 17.2ZM9 10Q8.18 10 7.59 9.41Q7 8.82 7 8Q7 7.18 7.59 6.59Q8.18 6 9 6Q9.83 6 10.41 6.59Q11 7.18 11 8Q11 8.82 10.41 9.41Q9.83 10 9 10Z"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 20Q3.18 20 2.59 19.41Q2 18.82 2 18V6Q2 5.18 2.59 4.59Q3.18 4 4 4H20Q20.83 4 21.41 4.59Q22 5.18 22 6V18Q22 18.82 21.41 19.41Q20.83 20 20 20ZM20 8 12.53 12.67Q12.4 12.75 12.26 12.79Q12.12 12.82 12 12.82Q11.88 12.82 11.74 12.79Q11.6 12.75 11.48 12.67L4 8V18Q4 18 4 18Q4 18 4 18H20Q20 18 20 18Q20 18 20 18ZM12 11 20 6H4ZM20 8 19.6 8.25Q19.8 8.12 19.9 7.94Q20 7.75 20 7.52Q20 7.02 19.58 6.77Q19.15 6.52 18.7 6.8L20 6H4L5.3 6.8Q4.85 6.52 4.43 6.79Q4 7.05 4 7.52Q4 7.77 4.1 7.96Q4.2 8.15 4.4 8.25L4 8V18Q4 18 4 18Q4 18 4 18H20Q20 18 20 18Q20 18 20 18Z"/></symbol><symbol id="i-code" viewBox="0 0 24 24"><path d="M4.83 12.02 8.7 15.9Q8.97 16.18 8.97 16.6Q8.97 17.02 8.7 17.3Q8.43 17.57 8 17.57Q7.58 17.57 7.3 17.3L2.7 12.7Q2.55 12.55 2.49 12.38Q2.43 12.2 2.43 12Q2.43 11.8 2.49 11.62Q2.55 11.45 2.7 11.3L7.3 6.7Q7.6 6.4 8.01 6.4Q8.43 6.4 8.73 6.7Q9.03 7 9.03 7.41Q9.03 7.82 8.72 8.12ZM19.18 11.97 15.3 8.1Q15.03 7.82 15.03 7.4Q15.03 6.97 15.3 6.7Q15.58 6.43 16 6.43Q16.43 6.43 16.7 6.7L21.3 11.3Q21.45 11.45 21.51 11.62Q21.58 11.8 21.58 12Q21.58 12.2 21.51 12.38Q21.45 12.55 21.3 12.7L16.7 17.3Q16.4 17.6 16 17.59Q15.6 17.57 15.3 17.27Q15 16.98 15 16.56Q15 16.15 15.3 15.85Z"/></symbol><symbol id="i-local_cafe" viewBox="0 0 24 24"><path d="M5 21Q4.58 21 4.29 20.71Q4 20.43 4 20Q4 19.57 4.29 19.29Q4.58 19 5 19H19Q19.43 19 19.71 19.29Q20 19.57 20 20Q20 20.43 19.71 20.71Q19.43 21 19 21ZM8 17Q6.35 17 5.18 15.82Q4 14.65 4 13V5Q4 4.17 4.59 3.59Q5.18 3 6 3H20Q20.83 3 21.41 3.59Q22 4.17 22 5V8Q22 8.82 21.41 9.41Q20.83 10 20 10H18V13Q18 14.65 16.82 15.82Q15.65 17 14 17ZM8 15H14Q14.83 15 15.41 14.41Q16 13.82 16 13V5H6V13Q6 13.82 6.59 14.41Q7.18 15 8 15ZM18 8H20Q20 8 20 8Q20 8 20 8V5Q20 5 20 5Q20 5 20 5H18ZM8 15Q7.18 15 6.59 14.41Q6 13.82 6 13V5H16V13Q16 13.82 15.41 14.41Q14.83 15 14 15Z"/></symbol><symbol id="i-verified_user" viewBox="0 0 24 24"><path d="M10.95 12.7 9.55 11.3Q9.25 11 8.85 11Q8.45 11 8.15 11.3Q7.85 11.6 7.85 12.01Q7.85 12.42 8.15 12.72L10.25 14.85Q10.55 15.15 10.95 15.15Q11.35 15.15 11.65 14.85L15.9 10.6Q16.2 10.3 16.2 9.89Q16.2 9.47 15.9 9.17Q15.6 8.88 15.19 8.88Q14.78 8.88 14.48 9.17ZM11.38 21.8Q8 20.68 6 17.64Q4 14.6 4 11.1V6.38Q4 5.75 4.36 5.25Q4.73 4.75 5.3 4.52L11.3 2.27Q11.65 2.15 12 2.15Q12.35 2.15 12.7 2.27L18.7 4.52Q19.28 4.75 19.64 5.25Q20 5.75 20 6.38V11.1Q20 14.6 18 17.64Q16 20.68 12.62 21.8Q12.48 21.85 12.33 21.88Q12.18 21.9 12 21.9Q11.83 21.9 11.68 21.88Q11.53 21.85 11.38 21.8ZM12 19.9Q14.6 19.07 16.3 16.6Q18 14.12 18 11.1V6.38Q18 6.38 18 6.38Q18 6.38 18 6.38L12 4.12Q12 4.12 12 4.12Q12 4.12 12 4.12L6 6.38Q6 6.38 6 6.38Q6 6.38 6 6.38V11.1Q6 14.12 7.7 16.6Q9.4 19.07 12 19.9ZM12 19.9Q9.4 19.07 7.7 16.6Q6 14.12 6 11.1V6.38Q6 6.38 6 6.38Q6 6.38 6 6.38L12 4.12Q12 4.12 12 4.12Q12 4.12 12 4.12L18 6.38Q18 6.38 18 6.38Q18 6.38 18 6.38V11.1Q18 14.12 16.3 16.6Q14.6 19.07 12 19.9Z"/></symbol><symbol id="i-smartphone" viewBox="0 0 24 24"><path d="M7 23Q6.18 23 5.59 22.41Q5 21.82 5 21V3Q5 2.17 5.59 1.59Q6.18 1 7 1H17Q17.82 1 18.41 1.59Q19 2.17 19 3V6.1Q19.45 6.27 19.73 6.65Q20 7.02 20 7.5V9.5Q20 9.97 19.73 10.35Q19.45 10.72 19 10.9V21Q19 21.82 18.41 22.41Q17.82 23 17 23ZM7 21H17Q17 21 17 21Q17 21 17 21V3Q17 3 17 3Q17 3 17 3H7Q7 3 7 3Q7 3 7 3V21Q7 21 7 21Q7 21 7 21ZM7 21Q7 21 7 21Q7 21 7 21V3Q7 3 7 3Q7 3 7 3H17Q17 3 17 3Q17 3 17 3V21Q17 21 17 21Q17 21 17 21ZM12 6Q12.43 6 12.71 5.71Q13 5.43 13 5Q13 4.57 12.71 4.29Q12.43 4 12 4Q11.58 4 11.29 4.29Q11 4.57 11 5Q11 5.43 11.29 5.71Q11.58 6 12 6Z"/></symbol><symbol id="i-block" viewBox="0 0 24 24"><path d="M2 12Q2 9.92 2.79 8.1Q3.58 6.27 4.93 4.92Q6.28 3.57 8.1 2.79Q9.93 2 12 2Q14.08 2 15.9 2.79Q17.73 3.57 19.08 4.92Q20.43 6.27 21.21 8.1Q22 9.92 22 12Q22 14.07 21.21 15.9Q20.43 17.73 19.08 19.08Q17.73 20.43 15.9 21.21Q14.08 22 12 22Q9.93 22 8.1 21.21Q6.28 20.43 4.93 19.08Q3.58 17.73 2.79 15.9Q2 14.07 2 12ZM12 20Q13.35 20 14.6 19.56Q15.85 19.12 16.9 18.3L5.7 7.1Q4.88 8.15 4.44 9.4Q4 10.65 4 12Q4 15.35 6.33 17.68Q8.65 20 12 20ZM18.3 16.9Q19.12 15.85 19.56 14.6Q20 13.35 20 12Q20 8.65 17.68 6.32Q15.35 4 12 4Q10.65 4 9.4 4.44Q8.15 4.88 7.1 5.7ZM12 20Q15.35 20 17.68 17.68Q20 15.35 20 12Q20 8.65 17.68 6.32Q15.35 4 12 4Q8.65 4 6.33 6.32Q4 8.65 4 12Q4 15.35 6.33 17.68Q8.65 20 12 20Z"/></symbol><symbol id="i-link" viewBox="0 0 24 24"><path d="M7 17Q4.93 17 3.46 15.54Q2 14.07 2 12Q2 9.92 3.46 8.46Q4.93 7 7 7H10Q10.43 7 10.71 7.29Q11 7.57 11 8Q11 8.42 10.71 8.71Q10.43 9 10 9H7Q5.75 9 4.88 9.88Q4 10.75 4 12Q4 13.25 4.88 14.12Q5.75 15 7 15H10Q10.43 15 10.71 15.29Q11 15.57 11 16Q11 16.43 10.71 16.71Q10.43 17 10 17ZM9 13Q8.58 13 8.29 12.71Q8 12.42 8 12Q8 11.57 8.29 11.29Q8.58 11 9 11H15Q15.43 11 15.71 11.29Q16 11.57 16 12Q16 12.42 15.71 12.71Q15.43 13 15 13ZM14 17Q13.58 17 13.29 16.71Q13 16.43 13 16Q13 15.57 13.29 15.29Q13.58 15 14 15H17Q18.25 15 19.12 14.12Q20 13.25 20 12Q20 10.75 19.12 9.88Q18.25 9 17 9H14Q13.58 9 13.29 8.71Q13 8.42 13 8Q13 7.57 13.29 7.29Q13.58 7 14 7H17Q19.07 7 20.54 8.46Q22 9.92 22 12Q22 14.07 20.54 15.54Q19.07 17 17 17Z"/></symbol><symbol id="i-arrow_forward" viewBox="0 0 24 24"><path d="M16.18 13H5Q4.58 13 4.29 12.71Q4 12.42 4 12Q4 11.57 4.29 11.29Q4.58 11 5 11H16.18L11.28 6.1Q10.98 5.8 10.99 5.4Q11 5 11.3 4.7Q11.6 4.42 12 4.41Q12.4 4.4 12.7 4.7L19.3 11.3Q19.45 11.45 19.51 11.62Q19.58 11.8 19.58 12Q19.58 12.2 19.51 12.38Q19.45 12.55 19.3 12.7L12.7 19.3Q12.43 19.57 12.01 19.57Q11.6 19.57 11.3 19.3Q11 19 11 18.59Q11 18.18 11.3 17.88Z"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M18.281 5.719C17.906 5.297 17.297 5.297 16.875 5.719L12 10.594L7.125 5.719C6.703 5.297 6.094 5.297 5.719 5.719C5.297 6.094 5.297 6.703 5.719 7.125L10.594 12L5.719 16.875C5.297 17.297 5.297 17.906 5.719 18.281C6.094 18.703 6.703 18.703 7.125 18.281L12 13.406L16.875 18.281C17.297 18.703 17.906 18.703 18.281 18.281C18.703 17.906 18.703 17.297 18.281 16.875L13.406 12L18.281 7.125C18.703 6.75 18.703 6.094 18.281 5.719Z"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M9 16.172 5.531 12.703C5.156 12.328 4.5 12.328 4.125 12.703C3.75 13.078 3.75 13.734 4.125 14.109L8.297 18.281C8.672 18.703 9.328 18.703 9.703 18.281L20.297 7.688C20.672 7.312 20.672 6.703 20.297 6.281C19.922 5.906 19.266 5.906 18.891 6.281L9 16.172Z"/></symbol><symbol id="i-check_circle" viewBox="0 0 24 24"><path d="M12 2.016C6.469 2.016 2.016 6.469 2.016 12C2.016 17.531 6.469 21.984 12 21.984C17.531 21.984 21.984 17.531 21.984 12C21.984 6.469 17.531 2.016 12 2.016ZM9.281 16.312 5.719 12.703C5.297 12.328 5.297 11.672 5.719 11.297C6.094 10.922 6.703 10.922 7.125 11.297L9.984 14.156L16.875 7.312C17.25 6.891 17.906 6.891 18.281 7.312C18.703 7.688 18.703 8.297 18.281 8.719L10.688 16.312C10.312 16.688 9.703 16.688 9.281 16.312Z"/></symbol><symbol id="i-cancel" viewBox="0 0 24 24"><path d="M12 2.016C6.469 2.016 2.016 6.469 2.016 12C2.016 17.531 6.469 21.984 12 21.984C17.531 21.984 21.984 17.531 21.984 12C21.984 6.469 17.531 2.016 12 2.016ZM16.312 16.312C15.891 16.688 15.281 16.688 14.906 16.312L12 13.406L9.094 16.312C8.719 16.688 8.109 16.688 7.688 16.312C7.312 15.891 7.312 15.281 7.688 14.906L10.594 12L7.688 9.094C7.312 8.719 7.312 8.109 7.688 7.688C8.109 7.312 8.719 7.312 9.094 7.688L12 10.594L14.906 7.688C15.281 7.312 15.891 7.312 16.312 7.688C16.688 8.109 16.688 8.719 16.312 9.094L13.406 12L16.312 14.906C16.688 15.281 16.688 15.891 16.312 16.312Z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M17.484 4.5C15.562 4.5 13.453 4.922 12 6C10.547 4.922 8.438 4.5 6.516 4.5C5.062 4.5 3.516 4.734 2.203 5.297C1.5 5.625 0.984 6.328 0.984 7.125V18.422C0.984 19.734 2.203 20.672 3.469 20.344C4.453 20.109 5.484 20.016 6.516 20.016C8.062 20.016 9.703 20.25 11.062 20.906C11.672 21.234 12.328 21.234 12.938 20.906C14.25 20.25 15.938 20.016 17.484 20.016C18.469 20.016 19.547 20.109 20.531 20.344C21.75 20.672 22.969 19.734 22.969 18.422V7.125C22.969 6.328 22.5 5.625 21.75 5.297C20.484 4.734 18.938 4.5 17.484 4.5ZM21 17.25C21 17.859 20.438 18.328 19.781 18.188C19.031 18.047 18.281 18 17.484 18C15.797 18 13.359 18.656 12 19.5V8.016C13.359 7.172 15.797 6.516 17.484 6.516C18.422 6.516 19.312 6.609 20.203 6.797C20.672 6.891 21 7.312 21 7.781V17.25ZM13.969 11.016C13.641 11.016 13.359 10.828 13.266 10.5C13.125 10.078 13.359 9.656 13.734 9.562C15.281 9.047 17.297 8.906 19.125 9.094C19.5 9.141 19.828 9.516 19.781 9.938C19.734 10.359 19.359 10.641 18.938 10.594C17.297 10.406 15.562 10.547 14.203 10.969C14.109 10.969 14.062 11.016 13.969 11.016ZM13.969 13.688C13.641 13.688 13.359 13.453 13.266 13.172C13.125 12.75 13.359 12.328 13.734 12.188C15.281 11.719 17.297 11.531 19.125 11.766C19.5 11.812 19.828 12.188 19.781 12.609C19.734 12.984 19.359 13.312 18.938 13.266C17.297 13.078 15.562 13.219 14.203 13.641C14.109 13.641 14.062 13.688 13.969 13.688ZM13.969 16.312C13.641 16.312 13.359 16.125 13.266 15.797C13.125 15.422 13.359 15 13.734 14.859C15.281 14.391 17.297 14.203 19.125 14.438C19.5 14.484 19.828 14.859 19.781 15.234C19.734 15.656 19.359 15.938 18.938 15.891C17.297 15.703 15.562 15.891 14.203 16.312C14.109 16.312 14.062 16.312 13.969 16.312Z"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M14.391 6 14.156 4.781C14.062 4.359 13.641 3.984 13.172 3.984H6C5.438 3.984 5.016 4.453 5.016 5.016V20.016C5.016 20.531 5.438 21 6 21C6.562 21 6.984 20.531 6.984 20.016V14.016H12.609L12.844 15.188C12.938 15.656 13.359 15.984 13.828 15.984H18.984C19.547 15.984 20.016 15.562 20.016 15V6.984C20.016 6.469 19.547 6 18.984 6H14.391Z"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M14.71 6.71a.996.996 0 0 0-1.41 0L8.71 11.3a.996.996 0 0 0 0 1.41l4.59 4.59a.996.996 0 1 0 1.41-1.41L10.83 12l3.88-3.88c.39-.39.38-1.03 0-1.41z"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M9.29 6.71a.996.996 0 0 0 0 1.41L13.17 12l-3.88 3.88a.996.996 0 1 0 1.41 1.41l4.59-4.59a.996.996 0 0 0 0-1.41L10.7 6.7c-.38-.38-1.02-.38-1.41.01z"/></symbol><symbol id="i-dark" viewBox="0 0 24 24"><path d="M11.01 3.05C6.51 3.54 3 7.36 3 12a9 9 0 0 0 9 9c4.63 0 8.45-3.5 8.95-8 .09-.79-.78-1.42-1.54-.95A5.403 5.403 0 0 1 11.1 7.5c0-1.06.31-2.06.84-2.89.45-.67-.04-1.63-.93-1.56z"/></symbol><symbol id="i-light" viewBox="0 0 24 24"><path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37a.996.996 0 0 0-1.41 0 .996.996 0 0 0 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0a.996.996 0 0 0 0-1.41l-1.06-1.06zm1.06-10.96a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36a.996.996 0 0 0 0-1.41.996.996 0 0 0-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/></symbol><symbol id="i-task_alt" viewBox="0 0 24 24"><path d="M21.28 5.91 11.3 15.89C10.92 16.27 10.27 16.27 9.89 15.89L7.03 13.08C6.66 12.66 6.66 12.05 7.03 11.67C7.45 11.25 8.06 11.25 8.44 11.67L10.59 13.78L19.88 4.5C20.25 4.08 20.91 4.08 21.28 4.5C21.7 4.88 21.7 5.48 21.28 5.91ZM15.75 2.72C14.06 2.06 12.14 1.83 10.17 2.16C6.09 2.91 2.86 6.19 2.16 10.27C1.03 17.02 6.61 22.78 13.36 21.89C17.3 21.42 20.62 18.47 21.66 14.58C22.08 13.12 22.08 11.72 21.89 10.36C21.75 9.56 20.77 9.28 20.16 9.84C19.92 10.08 19.83 10.41 19.92 10.73C20.11 12.05 20.02 13.5 19.36 15C18.23 17.72 15.7 19.69 12.75 19.97C7.69 20.44 3.42 16.12 4.08 10.97C4.5 7.45 7.36 4.55 10.88 4.08C12.61 3.84 14.25 4.17 15.66 4.88C16.03 5.06 16.5 5.02 16.83 4.69C17.3 4.22 17.2 3.42 16.59 3.09C16.31 3 16.03 2.86 15.75 2.72Z"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><path d="M9.98 3H14.02C14.53 3 15 2.53 15 2.02C15 1.45 14.53 0.98 14.02 0.98H9.98C9.47 0.98 9 1.45 9 2.02C9 2.53 9.47 3 9.98 3ZM19.03 7.41 19.78 6.66C20.16 6.28 20.16 5.62 19.78 5.25C19.36 4.83 18.75 4.83 18.38 5.25L17.62 6C16.08 4.73 14.11 3.98 12 3.98C7.22 3.98 3.14 7.97 3 12.75C2.86 17.86 6.94 21.98 12 21.98C16.97 21.98 21 17.95 21 12.98C21 10.88 20.25 8.95 19.03 7.41ZM12.98 12.98C12.98 13.55 12.56 14.02 12 14.02C11.44 14.02 11.02 13.55 11.02 12.98V9C11.02 8.44 11.44 8.02 12 8.02C12.56 8.02 12.98 8.44 12.98 9V12.98Z"/></symbol><symbol id="i-fact_check" viewBox="0 0 24 24"><path d="M20.02 3H3.98C2.91 3 2.02 3.89 2.02 5.02V18.98C2.02 20.11 2.91 21 3.98 21H20.02C21.09 21 21.98 20.11 21.98 18.98V5.02C21.98 3.89 21.09 3 20.02 3ZM9 17.02H6C5.44 17.02 5.02 16.55 5.02 15.98C5.02 15.47 5.44 15 6 15H9C9.56 15 9.98 15.47 9.98 15.98C9.98 16.55 9.56 17.02 9 17.02ZM9 12.98H6C5.44 12.98 5.02 12.56 5.02 12C5.02 11.44 5.44 11.02 6 11.02H9C9.56 11.02 9.98 11.44 9.98 12C9.98 12.56 9.56 12.98 9 12.98ZM9 9H6C5.44 9 5.02 8.53 5.02 8.02C5.02 7.45 5.44 6.98 6 6.98H9C9.56 6.98 9.98 7.45 9.98 8.02C9.98 8.53 9.56 9 9 9ZM18.7 11.11 15.52 14.3C15.14 14.67 14.48 14.67 14.11 14.3L12.7 12.89C12.33 12.47 12.33 11.86 12.7 11.44C13.08 11.06 13.73 11.06 14.11 11.44L14.81 12.19L17.3 9.7C17.67 9.33 18.33 9.33 18.7 9.7C19.08 10.08 19.08 10.73 18.7 11.11Z"/></symbol><symbol id="i-ios_share" viewBox="0 0 24 24"><path d="M18 8.02H15.98C15.47 8.02 15 8.44 15 9C15 9.56 15.47 9.98 15.98 9.98H18V21H6V9.98H8.02C8.53 9.98 9 9.56 9 9C9 8.44 8.53 8.02 8.02 8.02H6C4.92 8.02 3.98 8.91 3.98 9.98V21C3.98 22.08 4.92 23.02 6 23.02H18C19.08 23.02 20.02 22.08 20.02 21V9.98C20.02 8.91 19.08 8.02 18 8.02ZM12 15.98C12.56 15.98 12.98 15.56 12.98 15V5.02H14.81C15.23 5.02 15.47 4.45 15.14 4.17L12.33 1.36C12.14 1.17 11.86 1.17 11.62 1.36L8.86 4.17C8.53 4.45 8.77 5.02 9.19 5.02H11.02V15C11.02 15.56 11.44 15.98 12 15.98Z"/></symbol><symbol id="appmark" viewBox="0 0 220 220"><rect width="220" height="220" style="fill:var(--mark-bg)"/><circle cx="110" cy="110" r="76" fill="none" style="stroke:var(--mark-track)" stroke-width="13"/><circle cx="110" cy="110" r="76" fill="none" style="stroke:var(--mark-arc)" stroke-width="13" stroke-linecap="round" stroke-dasharray="382.02 477.52" transform="rotate(-90 110 110)"/><path style="fill:var(--mark-shield)" d="M110 64 146 78V106C146 131 131 148 110 157 89 148 74 131 74 106V78Z"/><path d="M93 108 105 120 128 96" fill="none" style="stroke:var(--mark-check)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#about" aria-label="Ley al Blanco"><svg viewBox="0 0 220 220" aria-hidden="true"><use href="#appmark"/></svg><span>Ley al Blanco</span></a>
+    <nav class="nav" aria-label="Secciones">
+      <a href="#features">Funciones</a>
+      <a href="#screenshots">Capturas</a>
+      <a href="#privacy">Privacidad</a>
+      <a href="#support">Soporte</a>
+    </nav>
+    <a class="btn pri hd-cta" href="#download"><svg class="ico s" aria-hidden="true"><use href="#i-download"/></svg><span class="lbl">Descargar</span></a>
+    <button class="tbtn" type="button" id="theme" aria-label="Cambiar entre tema claro y oscuro">
+      <svg class="ico s moon" aria-hidden="true"><use href="#i-dark"/></svg>
+      <svg class="ico s sun" aria-hidden="true"><use href="#i-light"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="about" aria-labelledby="t-about">
+  <svg class="target" viewBox="0 0 1000 1000" aria-hidden="true">
+    <circle cx="500" cy="500" r="120"/><circle cx="500" cy="500" r="200"/><circle cx="500" cy="500" r="280"/>
+    <circle cx="500" cy="500" r="360"/><circle cx="500" cy="500" r="440"/><circle cx="500" cy="500" r="498"/>
+  </svg>
+  <div class="wrap">
+    <div>
+      <h1 id="t-about"><span class="w" style="--d:.05s">Ley</span> <span class="w" style="--d:.14s">al</span> <span class="w" style="--d:.23s">Blanco</span></h1>
+      <p class="intro h-in" style="--d:.4s">Prepara el examen teórico de las licencias de armas D y E y de la autorización especial para menores (AEM) en España: 423 preguntas, explicaciones, teoría y simulacros.</p>
+      <ul class="facts h-in" style="--d:.52s">
+        <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Gratis</li>
+        <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Sin cuenta</li>
+        <li><svg class="ico s" aria-hidden="true"><use href="#i-check"/></svg>Funciona sin conexión</li>
+      </ul>
+      <div class="cta h-in" style="--d:.62s">
+        <a class="btn pri" href="#download"><svg class="ico s" aria-hidden="true"><use href="#i-download"/></svg>Descargar gratis</a>
+        <a class="btn ghost" href="#demo">Prueba una pregunta</a>
+      </div>
+      <p class="notice h-in" style="--d:.72s"><svg class="ico s" aria-hidden="true"><use href="#i-info"/></svg><span>App independiente y no oficial, sin el respaldo de ningún organismo público.</span></p>
+    </div>
+
+    <figure class="mark" id="mark" style="margin:0">
+      <svg viewBox="-34 -34 288 288" role="img" aria-labelledby="mark-t">
+        <title id="mark-t">Icono de Ley al Blanco: anillo al 80 %, 16 de 20</title>
+        <g id="ticks"></g>
+        <circle class="trk" cx="110" cy="110" r="76"/>
+        <circle class="arc" id="arc" cx="110" cy="110" r="76" transform="rotate(-90 110 110)" stroke-dasharray="477.52" stroke-dashoffset="95.5"/>
+        <path class="shield" d="M110 64 146 78V106C146 131 131 148 110 157 89 148 74 131 74 106V78Z"/>
+        <path class="chk" d="M93 108 105 120 128 96"/>
+      </svg>
+      <figcaption class="score"><b class="tab" id="score" aria-hidden="true">16/20</b><span>Simulacros de 20 preguntas: apto con 16 aciertos.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="specs" aria-labelledby="t-specs">
+  <div class="wrap">
+    <h2 class="vh" id="t-specs">En cifras</h2>
+    <dl>
+      <div class="rv" data-rv style="--d:0s"><dt>Preguntas</dt><dd class="tab">423</dd></div>
+      <div class="rv" data-rv style="--d:.06s"><dt>Temas</dt><dd class="tab">7</dd></div>
+      <div class="rv" data-rv style="--d:.12s"><dt>Preguntas por simulacro</dt><dd class="tab">20</dd></div>
+      <div class="rv" data-rv style="--d:.18s"><dt>Aciertos para el apto</dt><dd class="tab">16</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="sec" id="features" aria-labelledby="t-feat">
+  <div class="wrap">
+    <h2 id="t-feat" class="rv" data-rv>Funciones</h2>
+    <p class="lede rv" data-rv style="--d:.05s">Practica por temas, haz simulacros y repasa lo que fallas.</p>
+    <div class="feat-grid">
+      <div class="demo-wrap" id="demo">
+        <h3 class="demo-t">Prueba una pregunta</h3>
+        <div class="app" role="region" aria-label="Tres preguntas reales de práctica">
+          <div class="vh" id="q-live" role="status" aria-live="polite" aria-atomic="true"></div>
+          <div class="app-hd" id="q-hd">
+            <button class="rbtn" type="button" id="q-close" aria-label="Cerrar"><span><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg></span></button>
+            <div class="pbar" id="q-prog" role="img" aria-label="Pregunta 1 de 3"><div class="bar"><i id="q-bar"></i></div><span class="ctr" id="q-ctr" aria-hidden="true">1 / 3</span></div>
+          </div>
+          <div class="app-body">
+            <div class="app-sc" id="q-sc">
+              <div class="qcard" id="q-card">
+                <p class="ovl" id="q-ovl">Repaso del día</p>
+                <p class="stem" id="q-stem" tabindex="-1"></p>
+                <div class="opts" id="q-opts"></div>
+                <div class="exp" id="q-exp"><div><div class="in" id="q-in"></div></div></div>
+              </div>
+            </div>
+            <div class="fade t" id="q-fd-t" aria-hidden="true"></div><div class="fade b" id="q-fd-b" aria-hidden="true"></div>
+          </div>
+          <div class="app-ft" id="q-ft" hidden><button class="pill" type="button" id="q-next">Siguiente</button></div>
+        </div>
+        <p class="demo-cap">Tres preguntas reales del cuestionario público. Edición GC-2020-11, consultada el 2026-10-18.</p>
+      </div>
+      <ul class="feat">
+        <li class="rv" data-rv style="--d:0.00s"><span class="fi"><svg class="ico" aria-hidden="true"><use href="#i-task_alt"/></svg></span><p><strong>Práctica por temas</strong>Los siete temas del programa, con la explicación de cada pregunta y el artículo de la norma cuando lo hay.</p></li>
+        <li class="rv" data-rv style="--d:0.05s"><span class="fi"><svg class="ico" aria-hidden="true"><use href="#i-timer"/></svg></span><p><strong>Simulacros ilimitados</strong>De 20 preguntas, como en el examen: apto con 16 aciertos. Con historial y revisión de cada respuesta.</p></li>
+        <li class="rv" data-rv style="--d:0.10s"><span class="fi"><svg class="ico" aria-hidden="true"><use href="#i-fact_check"/></svg></span><p><strong>Repaso de fallos</strong>Repetición espaciada para lo que fallas, pregunta del día y racha de estudio.</p></li>
+        <li class="rv" data-rv style="--d:0.15s"><span class="fi"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span><p><strong>Teoría y cifras</strong>Teoría de los siete temas, la prueba práctica y la AEM, con glosario y buscador. Tarjetas para repasar edades, plazos e importes.</p></li>
+        <li class="rv" data-rv style="--d:0.20s"><span class="fi"><svg class="ico" aria-hidden="true"><use href="#i-ios_share"/></svg></span><p><strong>Tu progreso es tuyo</strong>Se guarda en tu móvil y puedes exportarlo a un archivo para importarlo en otro. Con modo claro y oscuro y letra grande.</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="sec alt" id="screenshots" aria-labelledby="t-shots">
+  <div class="wrap">
+    <div class="shots-hd">
+      <div>
+        <h2 id="t-shots" class="rv" data-rv>Capturas</h2>
+        <p class="lede rv" data-rv style="--d:.05s">Pantallas reales de la app, en tema claro y oscuro.</p>
+      </div>
+      <div class="arrows">
+        <span class="cnt tab" id="s-cnt" aria-hidden="true"></span>
+        <button class="arw" type="button" id="s-prev" aria-label="Capturas anteriores" aria-controls="strip"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button class="arw" type="button" id="s-next" aria-label="Capturas siguientes" aria-controls="strip"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+    <div class="strip" id="strip" tabindex="0" role="region" aria-label="Capturas de la app">
+    <ol><li><figure><div class="ph"><img class="l" src="assets/01-probabilidad.webp" alt="Inicio con el progreso y la probabilidad de aprobar" width="540" height="1200" loading="eager" decoding="async"><img class="d" src="assets/01-probabilidad-oscuro.webp" alt="Inicio con el progreso y la probabilidad de aprobar" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Inicio con el progreso y la probabilidad de aprobar</figcaption></figure></li><li><figure><div class="ph"><img class="l" src="assets/02-simulacro.webp" alt="Resultado de un simulacro de 20 preguntas" width="540" height="1200" loading="eager" decoding="async"><img class="d" src="assets/02-simulacro-oscuro.webp" alt="Resultado de un simulacro de 20 preguntas" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Resultado de un simulacro de 20 preguntas</figcaption></figure></li><li><figure><div class="ph"><img class="l" src="assets/03-fallos.webp" alt="Lista de fallos para repasar" width="540" height="1200" loading="lazy" decoding="async"><img class="d" src="assets/03-fallos-oscuro.webp" alt="Lista de fallos para repasar" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Lista de fallos para repasar</figcaption></figure></li><li><figure><div class="ph"><img class="l" src="assets/04-tarjetas-cifras.webp" alt="Tarjeta de cifras con la respuesta y su artículo" width="540" height="1200" loading="lazy" decoding="async"><img class="d" src="assets/04-tarjetas-cifras-oscuro.webp" alt="Tarjeta de cifras con la respuesta y su artículo" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Tarjeta de cifras con la respuesta y su artículo</figcaption></figure></li><li><figure><div class="ph"><img class="l" src="assets/05-glosario.webp" alt="Glosario de términos del examen" width="540" height="1200" loading="lazy" decoding="async"><img class="d" src="assets/05-glosario-oscuro.webp" alt="Glosario de términos del examen" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Glosario de términos del examen</figcaption></figure></li><li><figure><div class="ph"><img class="l" src="assets/06-preguntas-explicadas.webp" alt="Pregunta repasada con su explicación y referencia legal" width="540" height="1200" loading="lazy" decoding="async"><img class="d" src="assets/06-preguntas-explicadas-oscuro.webp" alt="Pregunta repasada con su explicación y referencia legal" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Pregunta repasada con su explicación y referencia legal</figcaption></figure></li><li><figure><div class="ph"><img class="l" src="assets/07-teoria.webp" alt="Teoría por tema y prueba práctica" width="540" height="1200" loading="lazy" decoding="async"><img class="d" src="assets/07-teoria-oscuro.webp" alt="Teoría por tema y prueba práctica" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Teoría por tema y prueba práctica</figcaption></figure></li><li><figure><div class="ph"><img class="l" src="assets/08-ajustes.webp" alt="Ajustes con importación de progreso y aviso de app no oficial" width="540" height="1200" loading="lazy" decoding="async"><img class="d" src="assets/08-ajustes-oscuro.webp" alt="Ajustes con importación de progreso y aviso de app no oficial" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Ajustes con importación de progreso y aviso de app no oficial</figcaption></figure></li><li class="only-light"><figure><div class="ph"><img src="assets/01-probabilidad-oscuro.webp" alt="Inicio en modo oscuro" width="540" height="1200" loading="lazy" decoding="async"></div><figcaption>Inicio en modo oscuro</figcaption></figure></li></ol>
+  </div>
+  </div>
+</section>
+
+<section class="sec" id="download" aria-labelledby="t-dl">
+  <div class="wrap">
+    <h2 id="t-dl" class="rv" data-rv>Descargas</h2>
+    <p class="lede rv" data-rv style="--d:.05s">Elige tu tienda.</p>
+    <div class="dl rv" data-rv>
+      <div class="plat">
+        <h3>Android</h3>
+        <a class="badge" href="https://play.google.com/store/apps/details?id=es.leyalblanco.app"><img class="gp" src="assets/google-play.png" alt="Disponible en Google Play" height="68" width="176" loading="lazy"></a>
+        <p class="req">Android 7 o posterior</p>
+      </div>
+      <div class="plat">
+        <h3>iOS</h3>
+        <a class="badge" href="https://apps.apple.com/es/app/ley-al-blanco-armas-d-y-e/id6831621176"><img src="assets/app-store-black.svg" alt="Descargar en la App Store" height="52" width="156" loading="lazy"></a>
+        <p class="req">iPhone con iOS 15 o posterior</p>
+      </div>
+    </div>
+    <p class="apk-note">¿Prefieres el APK? <a class="lnk" href="https://github.com/dferrandizmont/ley-al-blanco/releases/latest"><svg class="ico s" aria-hidden="true"><use href="#i-download"/></svg>Descárgalo desde GitHub</a></p>
+  </div>
+</section>
+
+<section class="sec alt" id="privacy" aria-labelledby="t-priv">
+  <div class="wrap">
+    <h2 id="t-priv" class="rv" data-rv>Privacidad</h2>
+    <p class="priv-big rv" data-rv style="--d:.05s">Tus datos no salen de tu móvil.</p>
+    <ul class="priv">
+      <li class="rv" data-rv style="--d:0s"><span class="fi"><svg class="ico" aria-hidden="true"><use href="#i-smartphone"/></svg></span><p><strong>Todo en tu móvil</strong>Tu progreso se guarda en el dispositivo: no hay cuenta, ni servidor, ni sincronización.</p></li>
+      <li class="rv" data-rv style="--d:.08s"><span class="fi"><svg class="ico" aria-hidden="true"><use href="#i-block"/></svg></span><p><strong>Sin permisos ni analítica</strong>La app no pide permisos y no usa analítica ni anuncios.</p></li>
+      <li class="rv" data-rv style="--d:.16s"><span class="fi"><svg class="ico" aria-hidden="true"><use href="#i-link"/></svg></span><p><strong>Tú decides los enlaces</strong>Los enlaces, el correo de soporte y la exportación del progreso solo se abren cuando tú lo pides.</p></li>
+    </ul>
+    <a class="btn line priv-link" href="https://leyalblanco.mainshai.com/privacy/">Leer la política de privacidad<svg class="ico s" aria-hidden="true"><use href="#i-arrow_forward"/></svg></a>
+  </div>
+</section>
+
+<section class="sec" id="support" aria-labelledby="t-sup">
+  <div class="wrap sup">
+    <div>
+      <h2 id="t-sup" class="rv" data-rv>Soporte</h2>
+      <p class="lede rv" data-rv style="--d:.05s">Si no encuentras tu duda, escríbeme.</p>
+      <a class="btn line mailbtn" href="mailto:leyalblanco@mainshai.com"><svg class="ico s" aria-hidden="true"><use href="#i-mail"/></svg>leyalblanco@mainshai.com</a>
+    </div>
+    <div class="faq">
+      <h3>Preguntas frecuentes</h3>
+      <details open><summary>¿Dónde la instalo?</summary><p>En Google Play para Android y en la App Store para iPhone con iOS 15 o posterior. En Android también puedes instalar el APK de GitHub.</p></details>
+      <details><summary>¿Google Play o APK de GitHub?</summary><p>Las dos llevan la misma firma: una se instala encima de la otra sin perder tu progreso. La de Google Play se actualiza sola; el APK, no. Si tienes una versión de Google Play anterior a la 0.9.5, exporta antes tu progreso (Ajustes, Tus datos).</p></details>
+      <details><summary>¿De dónde salen las preguntas?</summary><p>Del cuestionario público de la Guardia Civil (edición GC-2020-11): sus 423 preguntas, con enunciados, opciones y respuestas tal cual. Las explicaciones son de redacción propia y, si la norma vigente ha cambiado, la pregunta lleva un aviso.</p></details>
+      <details><summary>¿Cómo paso mi progreso a otro móvil?</summary><p>En Ajustes, «Exportar progreso» guarda tus respuestas, fallos, simulacros y tu racha en un archivo; tú eliges dónde. En el otro móvil, «Importar progreso» lo recupera y reemplaza el que tenga.</p></details>
+      <details><summary>¿Qué hago si veo un error en una pregunta?</summary><p>Debajo de la explicación, pulsa «¿Ves un error? Avísanos». Se abre tu correo con la pregunta ya indicada y tú decides si lo envías.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="closing">
+      <div>
+        <h2>Descargar gratis</h2>
+        <p>Para Android y iPhone.</p>
+      </div>
+      <div class="badge-row">
+        <a class="badge" href="https://play.google.com/store/apps/details?id=es.leyalblanco.app"><img class="gp" src="assets/google-play.png" alt="Disponible en Google Play" height="68" width="176" loading="lazy"></a>
+        <a class="badge" href="https://apps.apple.com/es/app/ley-al-blanco-armas-d-y-e/id6831621176"><img src="assets/app-store-black.svg" alt="Descargar en la App Store" height="52" width="156" loading="lazy"></a>
+      </div>
+    </div>
+    <div class="foot-grid">
+      <p class="made"><svg viewBox="0 0 220 220" aria-hidden="true"><use href="#appmark"/></svg><span>Ley al Blanco es una app de <a href="https://mainshai.com">DanielMF</a></span></p>
+      <nav class="fcol" aria-labelledby="f-app">
+        <h3 id="f-app">App</h3>
+        <ul>
+          <li><a href="#download">Descargas</a></li>
+          <li><a href="https://leyalblanco.mainshai.com/privacy/">Política de privacidad</a></li>
+          <li><a href="#support">Soporte</a></li>
+        </ul>
+      </nav>
+      <nav class="fcol" aria-labelledby="f-proj">
+        <h3 id="f-proj">Proyecto</h3>
+        <ul>
+          <li><a href="https://github.com/dferrandizmont/ley-al-blanco"><svg class="ico s" aria-hidden="true"><use href="#i-code"/></svg>Código</a></li>
+          <li class="sub">Licencia MIT · Contenido CC BY-SA 4.0</li>
+          <li><a href="https://ko-fi.com/danielmfdev"><svg class="ico s" aria-hidden="true"><use href="#i-local_cafe"/></svg>Invítame a un café</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="disc"><p>App independiente y no oficial: no está creada, revisada ni respaldada por ningún organismo público. Sin cookies ni analítica.</p></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement;
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* theme toggle */
+  function isDark(){var a=root.getAttribute('data-theme');if(a)return a==='dark';return window.matchMedia('(prefers-color-scheme: dark)').matches}
+  var tb=document.getElementById('theme');
+  function syncTheme(){tb.setAttribute('aria-pressed',isDark()?'true':'false');var m=document.querySelector('meta[name=theme-color]'),c=getComputedStyle(root).getPropertyValue('--band').trim();if(m&&c)m.content=c}
+  tb.addEventListener('click',function(){var next=isDark()?'light':'dark';root.setAttribute('data-theme',next);try{localStorage.setItem('lab-theme',next)}catch(e){}syncTheme()});
+  syncTheme();
+
+  /* hero mark: 20 ticks, ring sweeps to 16/20 (the app icon's 80 %) */
+  var g=document.getElementById('ticks'),ns='http://www.w3.org/2000/svg',ticks=[];
+  for(var i=0;i<20;i++){var a=((i+.5)*18-90)*Math.PI/180,l=document.createElementNS(ns,'line');
+    l.setAttribute('x1',(110+96*Math.cos(a)).toFixed(2));l.setAttribute('y1',(110+96*Math.sin(a)).toFixed(2));
+    l.setAttribute('x2',(110+108*Math.cos(a)).toFixed(2));l.setAttribute('y2',(110+108*Math.sin(a)).toFixed(2));
+    l.setAttribute('class','tick'+(i<16?' on':''));g.appendChild(l);ticks.push(l)}
+  var arc=document.getElementById('arc'),mark=document.getElementById('mark'),score=document.getElementById('score');
+  var C=477.52;
+  function finalMark(){arc.style.strokeDashoffset=(C*.2).toFixed(2);ticks.forEach(function(t,k){t.classList.toggle('on',k<16)});score.textContent='16/20';mark.classList.add('go')}
+  if(reduce.matches){finalMark()}else{
+    ticks.forEach(function(t){t.classList.remove('on')});arc.style.strokeDashoffset=C;score.textContent='0/20';
+    var t0=null,dur=2200,delay=450;
+    function step(ts){if(t0===null)t0=ts;var t=Math.max(0,ts-t0-delay)/dur;if(t>1)t=1;
+      var p=t>=1?1:1-Math.pow(2,-10*t);var frac=.8*p;
+      arc.style.strokeDashoffset=(C*(1-frac)).toFixed(2);
+      var n=Math.min(16,Math.floor(frac*20+.0001));
+      for(var k=0;k<20;k++)ticks[k].classList.toggle('on',k<n);
+      score.textContent=n+'/20';
+      if(p>.55)mark.classList.add('go');
+      if(t<1)requestAnimationFrame(step);else finalMark()}
+    var started=false;function go(){if(started)return;started=true;requestAnimationFrame(step)}
+    if('IntersectionObserver' in window){var mo=new IntersectionObserver(function(es){if(es[0].isIntersecting){mo.disconnect();go()}},{threshold:.35});mo.observe(mark)}else go()}
+
+  /* scroll reveals: only what starts below the fold waits */
+  var rv=[].slice.call(document.querySelectorAll('[data-rv]'));
+  if(!reduce.matches&&'IntersectionObserver' in window){
+    var vh=window.innerHeight;
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.remove('rv-pre');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:.08});
+    rv.forEach(function(el){if(el.getBoundingClientRect().top>vh*.92){el.classList.add('rv-pre');io.observe(el)}});
+  }
+
+  /* screenshots: arrows, position counter ("1–4 de 9") and the viewport width the full-bleed strip is measured from */
+  var strip=document.getElementById('strip'),sp=document.getElementById('s-prev'),sn=document.getElementById('s-next'),cnt=document.getElementById('s-cnt'),lastCw=-1;
+  function stepW(){var li=strip.querySelector('li:not([hidden])');return li?li.getBoundingClientRect().width+20:260}
+  function arrows(){
+    var cw=root.clientWidth;if(cw!==lastCw){lastCw=cw;root.style.setProperty('--cw',cw+'px')}
+    var max=strip.scrollWidth-strip.clientWidth-2;sp.disabled=strip.scrollLeft<=2;sn.disabled=strip.scrollLeft>=max;
+    var L=[].filter.call(strip.querySelectorAll('li'),function(li){return li.offsetParent!==null}),sr=strip.getBoundingClientRect(),a=0,b=0;
+    L.forEach(function(li,i){var r=li.getBoundingClientRect();if(r.left>=sr.left-2&&r.right<=sr.right+2){if(!a)a=i+1;b=i+1}});
+    if(!a){a=1;b=1}
+    cnt.textContent=(a===b?a:a+'–'+b)+' de '+L.length}
+  sp.addEventListener('click',function(){strip.scrollBy({left:-stepW()*2,behavior:reduce.matches?'auto':'smooth'})});
+  sn.addEventListener('click',function(){strip.scrollBy({left:stepW()*2,behavior:reduce.matches?'auto':'smooth'})});
+  strip.addEventListener('scroll',arrows,{passive:true});window.addEventListener('resize',arrows);
+  tb.addEventListener('click',function(){setTimeout(arrows,50)});arrows();
+
+  /* keyboard focus on the strip must not leave the heading hidden under the sticky header */
+  strip.addEventListener('focus',function(){var done=false;
+    function fix(){if(done)return;done=true;window.removeEventListener('scrollend',fix);var h=document.getElementById('t-shots').getBoundingClientRect().top;if(h<84)window.scrollBy({top:h-96,behavior:'auto'})}
+    window.addEventListener('scrollend',fix,{once:true});setTimeout(fix,1200)});
+
+  /* menu: mark the section being read (wide layout only shows the menu) */
+  var spy=[].slice.call(document.querySelectorAll('.nav a')).map(function(a){return{a:a,s:document.querySelector(a.getAttribute('href'))}}).filter(function(x){return x.s});
+  var spyBlocks=['about','features','screenshots','download','privacy','support'].map(function(id){return document.getElementById(id)}).filter(Boolean),spyTick=false;
+  function spyRun(){spyTick=false;var y=window.innerHeight*.35,cur=null;
+    spyBlocks.forEach(function(s){if(s.getBoundingClientRect().top<=y)cur=s});
+    spy.forEach(function(x){if(x.s===cur)x.a.setAttribute('aria-current','true');else x.a.removeAttribute('aria-current')})}
+  window.addEventListener('scroll',function(){if(!spyTick){spyTick=true;requestAnimationFrame(spyRun)}},{passive:true});spyRun();
+
+  /* ===== demo: the app's practice screen with three real questions ===== */
+  var Q=[{"id":"t1-001","tema":1,"stem":"El arma de fuego que se recarga automáticamente, después de cada disparo, efectuando varios disparos sucesivos accionando el disparador una sola vez, se denomina:","options":["Arma de fuego semiautomática.","Arma de fuego de repetición.","Arma de fuego automática."],"answer":2,"explanation":"Lo que define al arma automática es que dispara varias veces seguidas mientras mantienes accionado el disparador. La semiautomática también se recarga sola, pero solo hace un disparo por cada pulsación.","article":"Art. 2.5 RD 137/1993"},{"id":"t4-004","tema":4,"stem":"¿Qué documentos para la utilización de un arma larga rayada para caza mayor, portará su titular cuando ejerza la práctica de la caza?","options":["Licencia “D” y guía del arma que utilice.","Tarjeta de armas.","Solo la guía de pertenencia."],"answer":0,"explanation":"El rifle de caza mayor exige licencia D, y la guía de pertenencia debe acompañar siempre al arma cuando se usa, se deposita o se transporta. Por eso llevas las dos; la tarjeta de armas es para armas de aire comprimido de la 4.ª categoría.","article":"Art. 89.2 RD 137/1993"},{"id":"t3-016","tema":3,"stem":"Si Vd. pretende enviar dos armas de su propiedad a reparar a Éibar, a dos fábricas diferentes, ¿puede hacerlo en un solo envase?","options":["Sí, puesto que van destinados a la misma localidad.","No pueden remitirse en el mismo envase, al corresponder a distintos destinatarios.","Pueden ir en uno o dos paquetes, por estar permitido."],"answer":1,"explanation":"No se pueden meter en un mismo envase, ni anotar en la misma guía, armas o piezas que vayan a destinatarios distintos. Da igual que las dos fábricas estén en la misma localidad.","article":"Art. 36 RD 137/1993"}];
+  /* The app's own mode «Repaso del día» (DailyPractice): the overline is the mode's title and the counter the plain ratio. */
+  var L=['A','B','C'],EDITION='GC-2020-11';
+  var idx=0,answered=0,right=0,locked=false,done=false,busy=false,timers=[],opener=null;
+  var $=function(id){return document.getElementById(id)};
+  var card=$('q-card'),stem=$('q-stem'),opts=$('q-opts'),exp=$('q-exp'),inn=$('q-in'),ft=$('q-ft'),next=$('q-next'),bar=$('q-bar'),ctr=$('q-ctr'),prog=$('q-prog'),sc=$('q-sc'),hd=$('q-hd'),live=$('q-live');
+  function svg(id){return '<svg aria-hidden="true"><use href="#'+id+'"/></svg>'}
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+  /* every pending timer is registered, so a restart or a new question can cancel them all */
+  function later(fn,ms){var t=setTimeout(function(){var i=timers.indexOf(t);if(i>-1)timers.splice(i,1);fn()},ms);timers.push(t)}
+  function cancelTimers(){timers.forEach(clearTimeout);timers=[]}
+  function cancelAll(){cancelTimers();card.classList.remove('out','pre');busy=false}
+  /* a deferred focus only applies if the user has not moved on (tabbed elsewhere) in the meantime */
+  function calm(){var a=document.activeElement;return !a||a===document.body||!document.contains(a)||a===next||a.id==='q-home'}
+  function header(){var n=Q.length;bar.style.width=(answered/n*100)+'%';
+    var cur=Math.min(idx+1,n);ctr.textContent=cur+' / '+n;prog.setAttribute('aria-label','Pregunta '+cur+' de '+n)}
+  function render(){
+    var q=Q[idx];locked=false;done=false;
+    stem.textContent=q.stem;
+    opts.innerHTML=q.options.map(function(o,i){return '<button class="opt" type="button" data-i="'+i+'" aria-label="Opción '+L[i]+': '+esc(o)+'"><span class="lead"><b>'+L[i]+'</b><svg class="i-ok" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-ok"/></svg><svg class="i-ko" aria-hidden="true" viewBox="0 0 24 24"><use href="#i-close"/></svg></span><span>'+esc(o)+'</span></button>'}).join('');
+    exp.classList.remove('open');inn.innerHTML='';ft.hidden=true;live.textContent='';
+    next.textContent=idx===Q.length-1?'Terminar':'Siguiente';next.removeAttribute('aria-disabled');
+    header()}
+  /* the mail the app prepares (explanationReportMailSubject / Body), adapted: the web demo has no app version or system */
+  function mailto(q){
+    var s=q.stem.length>200?q.stem.slice(0,200):q.stem;
+    var subj='Error en la pregunta '+q.id+' · Ley al Blanco (web, edición '+EDITION+')';
+    var body='Pregunta: '+q.id+'\nEdición: '+EDITION+'\nTema: '+q.tema+'\nEnunciado: '+s+'\nRespuesta oficial: '+L[q.answer]+'\nExplicación actual: '+q.explanation+'\nArtículo: '+(q.article||'-')+'\nOrigen: demo de la web de Ley al Blanco\n\nCuéntanos qué está mal:\n';
+    return 'mailto:leyalblanco@mainshai.com?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body)}
+  function pick(i){
+    if(locked||busy)return;locked=true;done=true;var q=Q[idx],ok=i===q.answer;answered++;if(ok)right++;
+    [].forEach.call(opts.children,function(b,k){b.setAttribute('aria-disabled','true');b.tabIndex=-1;
+      var o=q.options[k].replace(/[.\s]+$/,'');
+      if(k===q.answer){b.classList.add('ok');b.setAttribute('aria-label','Opción '+L[k]+': '+o+'. Correcta')}
+      else if(k===i){b.classList.add('ko');b.setAttribute('aria-label','Opción '+L[k]+': '+o+'. Incorrecta')}});
+    inn.innerHTML='<div class="hr"></div><div class="eb">'+
+      '<p class="verd '+(ok?'ok':'ko')+'" id="q-verd">'+svg(ok?'i-check_circle':'i-cancel')+(ok?'Correcto':'Incorrecto')+'</p>'+
+      '<p class="cap">Respuesta correcta</p><p class="ans">'+L[q.answer]+'. '+esc(q.options[q.answer])+'</p>'+
+      '<p class="cap">Explicación</p><p class="body">'+esc(q.explanation)+'</p>'+
+      (q.article?'<span class="chip" role="img" aria-label="Fuente: '+esc(q.article)+'">'+svg('i-book')+'<span aria-hidden="true">'+esc(q.article)+'</span></span>':'')+
+      '<a class="rep" href="'+esc(mailto(q))+'">'+svg('i-flag')+'¿Ves un error? Avísanos</a></div>';
+    /* the status region exists since load and is only filled here, so the verdict is announced once and the focus stays where the user is */
+    live.textContent=(ok?'Correcto':'Incorrecto')+'. Respuesta correcta: '+L[q.answer]+'. '+q.options[q.answer];
+    requestAnimationFrame(function(){exp.classList.add('open')});
+    ft.hidden=false;header();
+    later(function(){var v=$('q-verd');if(!v||!inn.contains(v))return;
+      var r=exp.getBoundingClientRect(),s=sc.getBoundingClientRect();
+      if(sc.scrollHeight<=sc.clientHeight+1){var vr=v.getBoundingClientRect();if(vr.top>innerHeight*.5)window.scrollBy({top:vr.top-innerHeight*.28,behavior:reduce.matches?'auto':'smooth'})}else if(r.top>s.top+40)sc.scrollTo({top:sc.scrollTop+Math.min(r.top-s.top-120,400),behavior:reduce.matches?'auto':'smooth'})},reduce.matches?0:260)}
+  function swap(fn){
+    if(reduce.matches){fn();busy=true;later(function(){busy=false},320);return}   /* a double tap on Next must not answer the next question */
+    busy=true;card.classList.add('out');
+    later(function(){fn();sc.scrollTop=0;card.classList.remove('out');card.classList.add('pre');
+      void card.offsetWidth;card.classList.remove('pre');busy=false},180)}
+  /* like the app: the end of the session replaces the whole practice (no header, no floating button) with a centred card */
+  function summary(){
+    hd.hidden=true;ft.hidden=true;live.textContent='';sc.innerHTML='';var s=document.createElement('div');s.className='sum';
+    s.innerHTML='<h3 id="q-sum-t" tabindex="-1" aria-describedby="q-sum-d">Sesión terminada</h3><div id="q-sum-d"><p class="big" role="img" aria-label="'+(right===1?'1 acierto':right+' aciertos')+' de '+Q.length+'">'+right+' / '+Q.length+'</p><p>Aciertos</p></div><button class="pill" type="button" id="q-home">Repasar otra vez</button>';
+    sc.appendChild(s);$('q-home').addEventListener('click',function(){restart(true)});
+    var t=$('q-sum-t');t.focus({preventScroll:true});
+    var r=t.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)t.scrollIntoView({block:'center',behavior:reduce.matches?'auto':'smooth'})}
+  function restart(focusStem){cancelAll();idx=0;answered=0;right=0;hd.hidden=false;
+    if(!sc.contains(card)){sc.innerHTML='';sc.appendChild(card)}
+    swap(render);
+    if(focusStem)later(function(){if(calm())stem.focus({preventScroll:true})},reduce.matches?0:200)}
+  function toOpener(){var o=opener&&document.contains(opener)?opener:document.querySelector('.hero a[href="#demo"]');if(o)o.focus()}
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href="#demo"]');if(a){opener=a;setTimeout(function(){stem.focus({preventScroll:true})},60)}});
+  opts.addEventListener('click',function(e){var b=e.target.closest('.opt');if(b)pick(+b.getAttribute('data-i'))});
+  next.addEventListener('click',function(){
+    if(!done||busy)return;                       /* needs an answer; a second tap during the transition does nothing */
+    busy=true;next.setAttribute('aria-disabled','true');cancelTimers();   /* drops the pending scroll of the answer just given */
+    if(idx===Q.length-1){swap(summary);return}
+    idx++;swap(function(){render();var d=$('demo');if(d.getBoundingClientRect().top<0)d.scrollIntoView({block:'start',behavior:reduce.matches?'auto':'smooth'});later(function(){if(calm())stem.focus({preventScroll:true})},20)})});
+  $('q-close').addEventListener('click',function(){restart(false);toOpener()});
+  /* ScrollEdgeFade: only while the card scrolls inside the frame (wide layout) */
+  var fdT=$('q-fd-t'),fdB=$('q-fd-b');
+  function fades(){var more=sc.scrollHeight-sc.clientHeight>1&&sc.scrollHeight-sc.scrollTop-sc.clientHeight>.5;
+    fdT.classList.toggle('on',sc.scrollTop>.5);fdB.classList.toggle('on',more)}
+  sc.addEventListener('scroll',fades,{passive:true});window.addEventListener('resize',fades);
+  if('ResizeObserver' in window)new ResizeObserver(fades).observe(sc.firstElementChild||sc);
+  new MutationObserver(function(){fades()}).observe(sc,{childList:true,subtree:true});
+  render();fades();
+})();
+</script>
+</body>
+</html>

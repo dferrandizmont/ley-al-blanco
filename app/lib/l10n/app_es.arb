@@ -574,7 +574,7 @@
   "@mockLeaveConfirm": {
     "description": "Botón que abandona el simulacro."
   },
-  "mockResultElapsedTime": "Tiempo empleado: {duration}",
+  "mockResultElapsedTime": "Tiempo total: {duration}",
   "@mockResultElapsedTime": {
     "description": "Tiempo transcurrido entre el inicio y la entrega del simulacro; solo se muestra si consta la hora de entrega.",
     "placeholders": {
@@ -583,9 +583,17 @@
       }
     }
   },
+  "mockResultElapsedTimeHelp": "Desde el inicio hasta la entrega, incluidas las pausas.",
+  "@mockResultElapsedTimeHelp": {
+    "description": "Aclaración visible junto al tiempo total del simulacro."
+  },
+  "elapsedOverSixtyMinutes": "más de 60 min",
+  "@elapsedOverSixtyMinutes": {
+    "description": "Duración superior a 60 minutos: umbral solo de presentación, sin relación normativa."
+  },
   "elapsedMinutesSeconds": "{minutes} min {seconds} s",
   "@elapsedMinutesSeconds": {
-    "description": "Duración en minutos totales y segundos restantes, sin límite de minutos ni conversión a horas.",
+    "description": "Duración de hasta 60 minutos inclusive, en minutos totales y segundos completos restantes.",
     "placeholders": {
       "minutes": {
         "type": "int"

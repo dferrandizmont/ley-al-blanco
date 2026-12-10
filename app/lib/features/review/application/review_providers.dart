@@ -19,11 +19,12 @@ class PluginStoreReviewPlatform implements StoreReviewPlatform {
   const PluginStoreReviewPlatform();
 
   @override
+  // Play decide la disponibilidad en requestReview; evita otro flujo nativo.
   Future<bool> isAvailable() async =>
       !kIsWeb &&
       (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS) &&
-      await InAppReview.instance.isAvailable();
+          (defaultTargetPlatform == TargetPlatform.iOS &&
+              await InAppReview.instance.isAvailable()));
 
   @override
   Future<void> requestReview() => InAppReview.instance.requestReview();

@@ -292,8 +292,37 @@ void main() {
       const plugin = PluginStoreReviewPlatform();
       expect(await plugin.isAvailable(), isTrue);
       await plugin.requestReview();
-      expect(calls, ['isAvailable', 'requestReview']);
+      expect(calls, [
+        if (platform == TargetPlatform.iOS) 'isAvailable',
+        'requestReview',
+      ]);
     });
+  }
+  for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+    test(
+      'plugin availability on $platform when store is unavailable',
+      () async {
+        debugDefaultTargetPlatformOverride = platform;
+        addTearDown(() => debugDefaultTargetPlatformOverride = null);
+        const channel = MethodChannel('dev.britannio.in_app_review');
+        final calls = <String>[];
+        final messenger =
+            TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+        messenger.setMockMethodCallHandler(channel, (call) async {
+          calls.add(call.method);
+          return false;
+        });
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+        expect(
+          await const PluginStoreReviewPlatform().isAvailable(),
+          platform == TargetPlatform.android,
+        );
+        expect(
+          calls,
+          platform == TargetPlatform.android ? isEmpty : ['isAvailable'],
+        );
+      },
+    );
   }
   test('unsupported platforms skip automatic requests', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;

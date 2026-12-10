@@ -1,5 +1,5 @@
 id = "ley-al-blanco"
-version = "1.0.0"
+version = "1.1.0"
 domain = "leyalblanco.mainshai.com"
 languages = ["es"]
 default_language = "es"
@@ -10,19 +10,25 @@ repo_url = "https://github.com/dferrandizmont/ley-al-blanco"
 contact_email = "leyalblanco@mainshai.com"
 screenshots = [
   "01-probabilidad",
+  "01-probabilidad-oscuro",
   "02-simulacro",
+  "02-simulacro-oscuro",
   "03-fallos",
+  "03-fallos-oscuro",
   "04-tarjetas-cifras",
+  "04-tarjetas-cifras-oscuro",
   "05-glosario",
+  "05-glosario-oscuro",
   "06-preguntas-explicadas",
+  "06-preguntas-explicadas-oscuro",
   "07-teoria",
+  "07-teoria-oscuro",
   "08-ajustes",
-  "09-probabilidad-oscuro",
+  "08-ajustes-oscuro",
 ]
 privacy = { es = "docs/legal/politica-privacidad.md" }
-privacy_omit_headings = ["Notas para el titular (no publicar)"]
 downloads = [
-  { kind = "play", state = "closed_test", url = "https://play.google.com/apps/testing/es.leyalblanco.app" },
+  { kind = "play", state = "available", url = "https://play.google.com/store/apps/details?id=es.leyalblanco.app" },
   { kind = "apk", state = "available", url = "https://github.com/dferrandizmont/ley-al-blanco/releases/latest" },
   { kind = "app_store", state = "available", url = "https://apps.apple.com/es/app/ley-al-blanco-armas-d-y-e/id6831621176" },
 ]

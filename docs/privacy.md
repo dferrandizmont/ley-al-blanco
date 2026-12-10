@@ -22,7 +22,7 @@ El selector puede crear archivos temporales. Android limpia la caché del plugin
 ## Copias y acciones externas
 Las copias del sistema operativo, si el usuario las habilita, las gestiona su cuenta de Google o Apple fuera de la app. La app no implementa sincronización ni copias remotas.
 
-«Escribir a soporte» y «¿Ves un error? Avísanos» abren el correo del usuario, que puede revisar y enviar el mensaje. Soporte: **leyalblanco@mainshai.com** (hasta el 30-oct-2026, dev@mainshai.com). El soporte incluye versión de app y sistema; el aviso de una pregunta añade el contenido de esa pregunta, nunca progreso ni identificadores.
+«Escribir a soporte» y «¿Ves un error? Avísanos» abren el correo del usuario, que puede revisar y enviar el mensaje. Soporte: **leyalblanco@mainshai.com** (hasta el 30-oct-2026, dev@mainshai.com). Desde el 16-nov-2026 el correo llega por Cloudflare Email Routing a Gmail (con copia a Proton por un filtro) y, desde el 1-dic-2026, las respuestas salen por Cloudflare Email Sending, sin píxel ni enlaces reescritos; Resend (20-nov a 1-dic) y Brevo (solo pruebas, cuenta cerrada) ya no se usan. La política lo explica en «Si nos escribes», §3, §4, §5 y §6.
 
 **Valoración en iPhone (1.0.1, 12-nov-2026; sustituido por el párrafo siguiente):** tras el primer simulacro apto de cada versión, la app pide a iOS el diálogo de valoración del sistema (StoreKit, `AppStore.requestReview`). Es el diálogo de Apple: la app no envía ningún dato, no sabe si el usuario valora ni qué pone, y Apple decide si se muestra (como mucho tres veces al año; en TestFlight nunca). En el móvil solo se guarda la versión en la que se pidió, para no repetirlo. En Android no hace nada.
 

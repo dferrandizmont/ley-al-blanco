@@ -1,31 +1,55 @@
-{%- from 'icons.html.j2' import icon -%}
+{%- from 'icons.html.j2' import icon, sprite -%}
 <!doctype html>
 <html lang="{{ lang }}">
 <head>{% include 'base/head.html.j2' %}</head>
 <body>
+{{ sprite() }}
 {% include 'base/skip_link.html.j2' %}
-{% block header %}<header class="hd">
-<div class="wrap bar">
-<a class="brand" href="{{ route(lang) }}"><img src="{{ 'icon.png' | asset }}" alt="" width="32" height="32">{{ c.name }}</a>
-<nav class="navbox" aria-label="{{ c.nav_label }}">
-<ul class="nav">
-{% for anchor in ['download', 'screenshots', 'features', 'privacy', 'support'] %}<li><a href="{{ route(lang) }}#{{ anchor }}"><span class="tab" aria-hidden="true">{{ '%02d' | format(loop.index) }}</span>{{ t[anchor] }}</a></li>
-{% endfor %}</ul>
-</nav>
+{% block header %}<header class="top">
+<div class="wrap">
+<a class="brand" href="{{ route(lang) }}" aria-label="{{ c.name }}"><svg viewBox="0 0 220 220" aria-hidden="true"><use href="#appmark"/></svg><span>{{ c.name }}</span></a>
+<nav class="nav" aria-label="{{ c.nav_label }}">
+{% for anchor in ['features', 'screenshots', 'privacy', 'support'] %}{% if anchor == 'privacy' and page_kind == 'privacy' %}<a href="{{ route(lang, true) }}" aria-current="page">{{ t[anchor] }}</a>
+{% else %}<a href="{{ route(lang) }}#{{ anchor }}">{{ t[anchor] }}</a>
+{% endif %}{% endfor %}</nav>
 {% if site.languages | length > 1 %}{% include 'base/lang_switcher.html.j2' %}{% endif %}
-<button class="theme" type="button" data-theme-toggle aria-label="{{ c.theme_toggle }}" title="{{ c.theme_toggle }}" hidden><svg class="ic-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path stroke="currentColor" stroke-width="2" stroke-linecap="square" d="M12 1.5v2.5M12 20v2.5M1.5 12H4M20 12h2.5M4.6 4.6l1.8 1.8M17.6 17.6l1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"/></svg></button>
+<a class="btn pri hd-cta" href="{{ route(lang) }}#download">{{ icon('download', 's') }}<span class="lbl">{{ c.cta_short }}</span></a>
+<button class="tbtn" type="button" data-theme-toggle aria-label="{{ c.theme_toggle }}">{{ icon('dark', 's moon') }}{{ icon('light', 's sun') }}</button>
 </div>
 </header>{% endblock %}
 <main id="content">{% block content %}{% endblock %}</main>
-{% block footer %}{% set author_parts = t.author.split('DanielMF') %}<footer class="wrap">
-<div class="foot">
-<p class="made">{{ author_parts[0].format(app=c.name) }}<a href="https://mainshai.com">DanielMF</a>{{ author_parts[1] }}</p>
-<ul class="flinks">
-{% if site.open_source %}<li><a href="{{ site.repo_url }}">{{ icon('code', 's') }}{{ t.code }}</a><span class="lic"><span class="sep" aria-hidden="true">· </span>{{ c.licence_text }}</span></li>
-{% endif %}{% if site.free %}<li><a href="https://ko-fi.com/danielmfdev">{{ icon('local_cafe', 's') }}{{ t.coffee }}</a></li>
-{% endif %}<li><a href="mailto:{{ contact_email }}">{{ icon('mail', 's') }}{{ contact_email }}</a></li>
-<li><span class="q">{{ icon('verified_user', 's') }}{{ t.no_tracking }}</span></li>
+{% block footer %}{% from 'base/downloads.html.j2' import download %}{% set author_parts = t.author.split('DanielMF') %}<footer class="foot">
+<div class="wrap">
+<div class="closing">
+<div>
+<h2>{{ c.closing_title }}</h2>
+<p>{{ c.closing_text }}</p>
+</div>
+<div class="badge-row">
+{% for kind in ['play', 'app_store'] %}{% for item in site.downloads if item.kind == kind and item.state != 'soon' %}<div class="badge st-{{ item.state }}">{{ download(item, t, lang) }}</div>
+{% endfor %}{% endfor %}</div>
+</div>
+<div class="foot-grid">
+<p class="made"><svg viewBox="0 0 220 220" aria-hidden="true"><use href="#appmark"/></svg><span>{{ author_parts[0].format(app=c.name) }}<a href="https://mainshai.com">DanielMF</a>{{ author_parts[1] }}</span></p>
+<nav class="fcol" aria-labelledby="f-app">
+<h3 id="f-app">{{ c.footer_app }}</h3>
+<ul>
+<li><a href="{{ route(lang) }}#download">{{ t.download }}</a></li>
+<li><a href="{{ route(lang, true) }}">{{ c.footer_privacy }}</a></li>
+<li><a href="{{ route(lang) }}#support">{{ t.support }}</a></li>
+<li><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></li>
 </ul>
+</nav>
+<nav class="fcol" aria-labelledby="f-proj">
+<h3 id="f-proj">{{ c.footer_project }}</h3>
+<ul>
+{% if site.open_source %}<li><a href="{{ site.repo_url }}">{{ icon('code', 's') }}{{ t.code }}</a></li>
+<li class="sub">{{ c.licence_text }}</li>
+{% endif %}{% if site.free %}<li><a href="https://ko-fi.com/danielmfdev">{{ icon('local_cafe', 's') }}{{ t.coffee }}</a></li>
+{% endif %}</ul>
+</nav>
+</div>
+<div class="disc"><p>{{ c.footer_disclaimer }} {{ t.no_tracking }}.</p></div>
 </div>
 </footer>{% endblock %}
 </body>

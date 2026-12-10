@@ -425,8 +425,15 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String mockResultElapsedTime(String duration) {
-    return 'Tiempo empleado: $duration';
+    return 'Tiempo total: $duration';
   }
+
+  @override
+  String get mockResultElapsedTimeHelp =>
+      'Desde el inicio hasta la entrega, incluidas las pausas.';
+
+  @override
+  String get elapsedOverSixtyMinutes => 'más de 60 min';
 
   @override
   String elapsedMinutesSeconds(int minutes, int seconds) {

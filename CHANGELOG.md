@@ -9,6 +9,17 @@ y en TestFlight sale cada versión; Google Play y la App Store reciben varias ju
 
 ## Sin publicar
 
+## 1.1.1 · 10-dic-2026
+
+- Política de privacidad (1 de diciembre de 2026): nuestras respuestas de soporte salen ahora por Cloudflare, también sin seguimiento de aperturas ni de clics. Ya no usamos Resend ni Brevo.
+- Portada nueva de la web: una pregunta de prueba igual que en la app, con tres preguntas reales del cuestionario; un botón «Descargar» siempre arriba; las insignias de Google Play y de la App Store; las capturas en una tira que se pasa con botones, deslizando o con las flechas del teclado, y el mismo diseño en la política de privacidad y en la página 404.
+- Ley al Blanco ya está en Google Play para todos en España, sin apuntarse a la prueba.
+- El resultado del simulacro muestra el tiempo total, aclara que incluye las pausas y, si supera una hora, indica «más de 60 min».
+- Si el reloj del móvil se atrasa durante un simulacro, el tiempo ya no sale negativo, y la ayuda del resultado se lee mejor (más contraste).
+- Las capturas de la web siguen el tema claro u oscuro de tu dispositivo.
+- La política de privacidad explica por dónde pasa un correo de soporte: lo recibe Cloudflare, lo leemos en Gmail y queda una copia en Proton.
+- Política de privacidad (20 de noviembre de 2026): nuestras respuestas de soporte salen ahora por Resend, sin seguimiento de aperturas ni de clics (sin píxel y con los enlaces sin cambiar); Resend guarda una copia de cada respuesta y su registro 30 días. Brevo, que ponía un píxel y cambiaba los enlaces, solo se usó para correos de prueba del titular; la política explica qué queda allí y cuándo se borra.
+
 ## 1.1.0 · 13-nov-2026
 
 - La app también puede pedir una valoración en Google Play tras aprobar simulacros; en Ajustes › Ayuda tienes la nueva fila «Valorar Ley al Blanco».
