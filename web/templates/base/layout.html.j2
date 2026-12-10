@@ -45,7 +45,7 @@
 <ul>
 {% if site.open_source %}<li><a href="{{ site.repo_url }}">{{ icon('code', 's') }}{{ t.code }}</a></li>
 <li class="sub">{{ c.licence_text }}</li>
-{% endif %}{% if site.free %}<li><a href="https://ko-fi.com/danielmfdev">{{ icon('local_cafe', 's') }}{{ t.coffee }}</a></li>
+{% endif %}{% if site.free %}<li><a href="{{ donation_url }}">{{ icon('local_cafe', 's') }}{{ t.coffee }}</a></li>
 {% endif %}</ul>
 </nav>
 </div>
